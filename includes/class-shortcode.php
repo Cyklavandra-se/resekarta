@@ -119,16 +119,17 @@ final class Shortcode {
 		$src  = Map_Data::url() . 'karta.html?' . self::query( $a, $lang, Map_Data::languages(), Map_Data::version() );
 		$hojd = max( 300, min( 2000, intval( $a['hojd'] ) ) );
 
-		// On phones the map gets more room (the filters wrap below it); printed once per page.
+		// On phones the map gets more room (the filters wrap below it); square corners in
+		// fullscreen. Printed once per page.
 		static $style_done = false;
 		$style = '';
 		if ( ! $style_done ) {
 			$style_done = true;
-			$style      = '<style>@media (max-width:640px){iframe.cvrk-karta{height:85vh!important;min-height:560px!important;max-height:none!important}}</style>';
+			$style      = '<style>iframe.cvrk-karta:fullscreen{border-radius:0!important}@media (max-width:640px){iframe.cvrk-karta{height:85vh!important;min-height:560px!important;max-height:none!important}}</style>';
 		}
 
 		return $style . sprintf(
-			'<iframe class="cvrk-karta" src="%s" title="%s" loading="lazy" allow="fullscreen" allowfullscreen style="display:block;width:100%%;height:80vh;min-height:480px;max-height:%dpx;border:0;"></iframe>',
+			'<iframe class="cvrk-karta" src="%s" title="%s" loading="lazy" allow="fullscreen" allowfullscreen style="display:block;width:100%%;height:80vh;min-height:480px;max-height:%dpx;border:0;border-radius:10px;overflow:hidden;"></iframe>',
 			esc_url( $src ),
 			esc_attr( isset( self::TITLES[ $lang ] ) ? self::TITLES[ $lang ] : self::TITLES['en'] ),
 			$hojd
