@@ -487,6 +487,7 @@
   .stilval select { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
   .stilval a { color: var(--ink-soft); }
   .stilval.ett-sprak .sprak-del { display: none; }
+  .helskarm-knapp a { display: flex !important; align-items: center; justify-content: center; color: var(--ink) !important; }
   /* While a trip is open, the controls at the bottom would cover its "Läs mer" button. */
   .map-wrap.popup-open .stilval,
   .map-wrap.popup-open .reset-btn { display: none; }
@@ -685,6 +686,7 @@ const TEXTER = {
     f_niva: 'Välj svårighetsgrad', f_ovr: 'Övriga filter',
     stil_positron: 'Ljus', stil_liberty: 'Färgad', stil_bright: 'Ljus färgad', stil_klassisk: 'Klassisk',
     sprak: 'Språk', kartstil: 'Kartstil',
+    helskarm: 'Visa i helskärm', helskarm_av: 'Avsluta helskärm',
   },
   no: {
     sidtitel: 'Våre turer – interaktivt kart | Cykla & Vandra',
@@ -701,6 +703,7 @@ const TEXTER = {
     f_niva: 'Velg vanskelighetsgrad', f_ovr: 'Andre filtre',
     stil_positron: 'Lys', stil_liberty: 'Farget', stil_bright: 'Lys farget', stil_klassisk: 'Klassisk',
     sprak: 'Språk', kartstil: 'Kartstil',
+    helskarm: 'Vis i fullskjerm', helskarm_av: 'Avslutt fullskjerm',
   },
   da: {
     sidtitel: 'Vores rejser – interaktivt kort | Cykla & Vandra',
@@ -717,6 +720,7 @@ const TEXTER = {
     f_niva: 'Vælg sværhedsgrad', f_ovr: 'Andre filtre',
     stil_positron: 'Lys', stil_liberty: 'Farvet', stil_bright: 'Lys farvet', stil_klassisk: 'Klassisk',
     sprak: 'Sprog', kartstil: 'Kortstil',
+    helskarm: 'Vis i fuld skærm', helskarm_av: 'Afslut fuld skærm',
   },
   fi: {
     sidtitel: 'Matkamme – interaktiivinen kartta | Cykla & Vandra',
@@ -733,6 +737,7 @@ const TEXTER = {
     f_niva: 'Valitse vaativuus', f_ovr: 'Muut suodattimet',
     stil_positron: 'Vaalea', stil_liberty: 'Värikäs', stil_bright: 'Vaalea värikäs', stil_klassisk: 'Klassinen',
     sprak: 'Kieli', kartstil: 'Karttatyyli',
+    helskarm: 'Koko näyttö', helskarm_av: 'Poistu koko näytöstä',
   },
   en: {
     sidtitel: 'Our tours – interactive map | Cykla & Vandra',
@@ -749,6 +754,7 @@ const TEXTER = {
     f_niva: 'Choose difficulty', f_ovr: 'Other filters',
     stil_positron: 'Light', stil_liberty: 'Colourful', stil_bright: 'Light colourful', stil_klassisk: 'Classic',
     sprak: 'Language', kartstil: 'Map style',
+    helskarm: 'Full screen', helskarm_av: 'Exit full screen',
   },
 };
 const T = TEXTER[LANG] || TEXTER.en;
@@ -891,6 +897,59 @@ const map = L.map('map', {
 
 // The open trip must fit in the map: popup height = map height minus room for the tip,
 // the marker and Leaflet's pan padding. The controls at the bottom are hidden meanwhile.
+// Helskärm: knappen under + och −. Kartan fyller hela skärmen (Fullscreen API). Där det inte
+// finns (iPhone) öppnas kartan ensam i en ny flik, med samma språk, urval och kartstil.
+(function helskarm() {
+  const rot = document.documentElement;
+  const kan = !!(rot.requestFullscreen || rot.webkitRequestFullscreen) &&
+    (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const iRam = window.parent !== window;
+  if (!kan && !iRam) return; // Redan ensam i fönstret och helskärm går inte: knappen behövs inte.
+  const ar = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const ikon = pa => pa
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const Knapp = L.Control.extend({
+    options: { position: 'topleft' },
+    onAdd() {
+      const div = L.DomUtil.create('div', 'leaflet-bar helskarm-knapp');
+      const a = L.DomUtil.create('a', '', div);
+      a.href = '#'; a.setAttribute('role', 'button');
+      const visa = () => { const pa = ar(); a.innerHTML = ikon(pa); a.title = pa ? T.helskarm_av : T.helskarm; a.setAttribute('aria-label', a.title); a.setAttribute('aria-pressed', String(pa)); };
+      visa();
+      L.DomEvent.disableClickPropagation(div);
+      L.DomEvent.on(a, 'click', ev => {
+        L.DomEvent.preventDefault(ev);
+        if (ar()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        if (kan) {
+          const p = (rot.requestFullscreen || rot.webkitRequestFullscreen).call(rot);
+          if (p && p.catch) p.catch(() => oppnaEnsam());
+        } else {
+          oppnaEnsam();
+        }
+      });
+      ['fullscreenchange', 'webkitfullscreenchange'].forEach(h => document.addEventListener(h, () => {
+        visa();
+        setTimeout(() => { map.invalidateSize(); window.dispatchEvent(new Event('resize')); }, 150);
+      }));
+      return div;
+    }
+  });
+  function oppnaEnsam() {
+    // Samma adress som kartan har nu, plus urval från sidan runt den (?tag= m.m.) och vald kartstil.
+    const p = new URLSearchParams(location.search);
+    try {
+      const yttre = new URLSearchParams(window.parent.location.search);
+      ['tag', 'kat', 'arstid', 'niva', 'filters'].forEach(k => { if (!p.has(k) && yttre.has(k)) yttre.getAll(k).forEach(v => p.append(k, v)); });
+    } catch (e) {}
+    p.set('lang', LANG);
+    const stil = document.getElementById('stil');
+    if (stil && stil.value) p.set('stil', stil.value);
+    window.open(location.pathname + '?' + p.toString(), '_blank', 'noopener');
+  }
+  map.addControl(new Knapp());
+})();
+
 (function popupFitsMap() {
   const el = document.getElementById('map');
   const wrap = el.closest('.map-wrap');
