@@ -39,7 +39,8 @@ som har översättning, och Kontrollera-flaggan.
 - **Snabbredigera** (håll musen över en resa): ändra kategori, synlighet, destination och egen punkt direkt
   i tabellen.
 - **Sök efter nya resor nu** gör samma sak som nattkörningen (utan mejl).
-- **Bygg om kartan nu** behövs sällan – kartan byggs om av sig själv.
+- **Bygg om kartan nu** behövs sällan – kartan byggs om av sig själv, och sidcachen (WP Fastest Cache) för
+  sidorna med kartan töms samtidigt, så ändringar syns direkt.
 
 ### Rutan Resekarta på resans sida
 När du redigerar en svensk resesida finns rutan **Resekarta** i högerspalten:
@@ -124,7 +125,9 @@ Kartan visas med kortkoden `[resekarta]` – samma som förut, så befintliga si
 - `filters="no"` döljer filterraden. `hojd` – högsta höjd i pixlar (standard 750).
 - Samma inställningar fungerar i adressen till sidan, t.ex. `…/karta/?tag=donau&kat=cykel`.
 
-Kortkoden är densamma på alla språk – kartan visas på sidans språk.
+Kortkoden är densamma på alla språk – kartan visas på sidans språk. Besökaren kan visa kartan i **helskärm**
+med knappen under + och − (på iPhone öppnas den i stället ensam i en ny flik). Kartan går också att länka
+direkt: `https://cyklavandra.se/wp-content/uploads/resekarta/karta.html?lang=sv` (med samma `tag=`, `kat=` …).
 `[resekarta_test]` fungerar alltid och är till för att prova kartan innan bytet (se Övergång).
 
 ---

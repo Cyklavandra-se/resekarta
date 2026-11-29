@@ -128,7 +128,7 @@ final class Shortcode {
 		}
 
 		return $style . sprintf(
-			'<iframe class="cvrk-karta" src="%s" title="%s" loading="lazy" style="display:block;width:100%%;height:80vh;min-height:480px;max-height:%dpx;border:0;"></iframe>',
+			'<iframe class="cvrk-karta" src="%s" title="%s" loading="lazy" allow="fullscreen" allowfullscreen style="display:block;width:100%%;height:80vh;min-height:480px;max-height:%dpx;border:0;"></iframe>',
 			esc_url( $src ),
 			esc_attr( isset( self::TITLES[ $lang ] ) ? self::TITLES[ $lang ] : self::TITLES['en'] ),
 			$hojd
