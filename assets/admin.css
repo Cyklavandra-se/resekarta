@@ -33,6 +33,7 @@
 .cvrk-box .cvrk-status { margin-top: 0; }
 .cvrk-box .cvrk-check { background: #fcf9e8; border-left: 4px solid #dba617; padding: 4px 8px 8px; margin-bottom: 10px; }
 .cvrk-box select.widefat, .cvrk-box .cvrk-dest-select { width: 100%; max-width: 100%; }
+.cvrk [hidden] { display: none !important; } /* Rules below (display: flex …) must not show hidden fields. */
 .cvrk .cvrk-qe { padding: 8px 4px; }
 .cvrk .cvrk-qe-fields { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 8px 0; }
 .cvrk .cvrk-qe-fields label { display: inline-flex; gap: 6px; align-items: center; }

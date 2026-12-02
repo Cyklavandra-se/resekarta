@@ -74,7 +74,8 @@ Varje natt omkring kl 03 (och ett par minuter efter att du publicerat en ny sven
 
 1. Listsidorna läses. Nya resor kommer med på kartan och får kategori efter listan.
 2. Nya resor får destination: först genom **destinationsreglerna**, annars genom **dagsprogrammet**
-   ("Dag 4 – Sorteny"; dagarna i mitten av resan prövas först). Båda flaggas **Kontrollera** – en regel kan
+   ("Dag 4 – Sorteny"; dagarna i mitten av resan prövas först – utom på en rundtur som börjar och slutar på
+   samma ort, där den orten väljs). Båda flaggas **Kontrollera** – en regel kan
    träffa fel ("Bayern" i "Lechdalen och Bayerns gamla städer"), och dagsprogrammet är en gissning. Hittas ingen destination flaggas resan och visas inte på kartan förrän
    du valt en.
 3. Destinationer som saknar koordinater slås upp hos OpenStreetMap (med Photon som reserv när OpenStreetMap
