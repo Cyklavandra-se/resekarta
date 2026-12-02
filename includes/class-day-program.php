@@ -190,6 +190,7 @@ final class Day_Program {
 	public static function names_to_try( array $days ) {
 		$seen_days = array(); // name => set of days.
 		$ordered   = array();
+		$round     = self::round_trip_place( $days );
 		foreach ( self::order( $days ) as $d ) {
 			foreach ( self::candidates( $d['title'] ) as $c ) {
 				foreach ( self::variants( $c ) as $name ) {
@@ -200,6 +201,11 @@ final class Day_Program {
 		}
 		$out  = array();
 		$done = array();
+		if ( null !== $round ) {
+			// A round trip: the place where it starts and ends is the destination.
+			$out[]                    = $round;
+			$done[ $round['name'] ] = true;
+		}
 		$freq = array_filter(
 			array_map( 'count', $seen_days ),
 			function ( $n ) {
@@ -208,6 +214,9 @@ final class Day_Program {
 		);
 		arsort( $freq ); // Stable for equal counts since PHP 8; order among ties is not important.
 		foreach ( array_keys( $freq ) as $name ) {
+			if ( isset( $done[ $name ] ) ) {
+				continue;
+			}
 			$day = min( array_keys( $seen_days[ $name ] ) );
 			foreach ( $ordered as $o ) {
 				if ( $o['name'] === $name ) {
@@ -225,6 +234,54 @@ final class Day_Program {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The place where a round trip starts and ends: a name on the first day that is also on the
+	 * last day ("Dag 1: Ankomst till Kitzbühel" … "Dag 7: Hemresa från Kitzbühel"). When the last
+	 * day names no place ("Hemresa"), the last day that does is used ("Dag 6: Going – Kitzbühel").
+	 * Pure.
+	 *
+	 * @param array[] $days From read().
+	 * @return array|null array( 'name' => string, 'day' => int )
+	 */
+	public static function round_trip_place( array $days ) {
+		if ( count( $days ) < 2 ) {
+			return null;
+		}
+		$names = function ( $title ) {
+			$out = array();
+			foreach ( self::candidates( $title ) as $c ) {
+				foreach ( self::variants( $c ) as $v ) {
+					$out[ self::lower( $v ) ] = $v;
+				}
+			}
+			return $out;
+		};
+		$start = $names( $days[0]['title'] );
+		if ( ! $start ) {
+			return null;
+		}
+		for ( $i = count( $days ) - 1; $i > 0; $i-- ) {
+			// Where the day ends: the goal of a stage ("Going – Kitzbühel", "Going till Kitzbühel"),
+			// otherwise any place on the day ("Hemresa från Kitzbühel").
+			$title = $days[ $i ]['title'];
+			$parts = preg_split( '/\s+(?:–|—|-|till)\s+/u', $title );
+			$end   = count( $parts ) > 1 ? $names( end( $parts ) ) : array();
+			if ( ! $end ) {
+				$end = $names( $title );
+			}
+			if ( ! $end ) {
+				continue;
+			}
+			foreach ( $start as $key => $name ) {
+				if ( isset( $end[ $key ] ) ) {
+					return array( 'name' => (string) $name, 'day' => $days[0]['day'] );
+				}
+			}
+			return null;
+		}
+		return null;
 	}
 
 	/** The names to look up for a candidate: "Alpernas" is tried as "Alperna" first. */

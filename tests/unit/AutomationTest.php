@@ -140,4 +140,26 @@ final class AutomationTest extends TestCase {
 		$this->assertNotNull( Geocoder::parse_photon( $json, 'Ammarnas' ) ); // Accents ignored.
 		$this->assertNull( Geocoder::parse_photon( 'trasigt', 'x' ) );
 	}
+
+	public function test_round_trip_place_comes_first() {
+		$days = function ( array $titles ) {
+			$out = array();
+			foreach ( $titles as $i => $t ) {
+				$out[] = array( 'day' => $i + 1, 'title' => $t );
+			}
+			return $out;
+		};
+		$loop = $days( array( 'Ankomst till Girona', 'Girona – Banyoles', 'Banyoles – Olot', 'Olot – Girona', 'Hemresa' ) );
+		$this->assertSame( array( 'name' => 'Girona', 'day' => 1 ), Day_Program::round_trip_place( $loop ) );
+		$this->assertSame( 'Girona', Day_Program::names_to_try( $loop )[0]['name'] );
+
+		$home = $days( array( 'Ankomst till Kitzbühel', 'Going', 'Ellmau', 'Hemresa från Kitzbühel' ) );
+		$this->assertSame( 'Kitzbühel', Day_Program::names_to_try( $home )[0]['name'] );
+
+		// One way: no round trip, the middle days as before.
+		$line = $days( array( 'Ankomst till Lech am Arlberg', 'Lech am Arlberg – Elbigenalp', 'Elbigenalp – Füssen', 'Füssen – Schongau', 'Schongau – Augsburg', 'Hemresa eller förlängning' ) );
+		$this->assertNull( Day_Program::round_trip_place( $line ) );
+		// The last stage leaves from the arrival town but ends elsewhere: not a round trip.
+		$this->assertNull( Day_Program::round_trip_place( $days( array( 'Ankomst till Wien', 'Wien – Tulln', 'Hemresa' ) ) ) );
+	}
 }
