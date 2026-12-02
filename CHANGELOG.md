@@ -1,5 +1,8 @@
 # Ändringslogg – Resekarta
 
+## 1.0.9
+- **Nya resor hittas direkt efter publicering.** Listsidorna lästes ibland ur sidcachen (WP Fastest Cache), en sparad kopia från före publiceringen där den nya resan inte fanns. Då kom resan inte med förrän nästa natt (det hände Lechdalen och Bayerns gamla städer). Nu läses alltid en färsk version.
+
 ## 1.0.8
 - **Rundade hörn:** kartan har samma rundning (10 px) som bilderna på sajten. I helskärm är hörnen raka.
 
