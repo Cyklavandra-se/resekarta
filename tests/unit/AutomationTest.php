@@ -84,9 +84,11 @@ final class AutomationTest extends TestCase {
 		$report['new'] = array(
 			array( 'title' => 'Vandra i Dachstein', 'category' => 'vandring', 'destination' => 'Gosau', 'how' => 'program', 'check' => sprintf( Automation::NOTE_PROGRAM, 4 ), 'url' => 'https://x/d/' ),
 			array( 'title' => 'Okänd', 'category' => 'cykel', 'destination' => '', 'how' => 'none', 'check' => Automation::NOTE_NONE, 'url' => 'https://x/o/' ),
+			array( 'title' => 'Donau genom Bayern', 'category' => 'cykel', 'destination' => 'Donau i Bayern', 'how' => 'rule', 'check' => sprintf( Automation::NOTE_RULE, 'Bayern' ), 'url' => 'https://x/b/' ),
 		);
 		$m = Automation::message( $report, array() );
-		$this->assertSame( 'Kartan: 2 nya resor på cyklavandra.se', $m['subject'] );
+		$this->assertSame( 'Kartan: 3 nya resor på cyklavandra.se', $m['subject'] );
+		$this->assertStringContainsString( '• Donau genom Bayern (Cykel) → Donau i Bayern (från regeln "Bayern" – kontrollera)', $m['body'] );
 		$this->assertStringContainsString( '• Vandra i Dachstein (Vandring) → Gosau (från dagsprogrammet, dag 4 – gissad, kontrollera)', $m['body'] );
 		$this->assertStringContainsString( '• Okänd (Cykel) → INGEN DESTINATION', $m['body'] );
 		$this->assertStringContainsString( 'Resor utan destination visas inte på kartan', $m['body'] );
