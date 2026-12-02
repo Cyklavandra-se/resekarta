@@ -74,9 +74,10 @@ allmänna ("Donau"). Skriv ett resenamn i **Prova ett namn** för att se vilken 
 Varje natt omkring kl 03 (och ett par minuter efter att du publicerat en ny svensk sida):
 
 1. Listsidorna läses. Nya resor kommer med på kartan och får kategori efter listan.
-2. Nya resor får destination: först genom **dagsprogrammet** ("Dag 4 – Sorteny"; dagarna i mitten av
+2. Nya resor får en plats: först genom **dagsprogrammet** – orten blir resans **egen punkt** (namnet visas i
+   kartans ruta), ingen ny destination skapas, så två resor hamnar inte på samma punkt – ("Dag 4 – Sorteny"; dagarna i mitten av
    resan prövas först – utom på en rundtur som börjar och slutar på samma ort, där den orten väljs), annars
-   genom **destinationsreglerna**. Båda flaggas **Kontrollera** – dagsprogrammet är en gissning, och en
+   genom **destinationsreglerna** (som ger en destination). Båda flaggas **Kontrollera** – dagsprogrammet är en gissning, och en
    regel kan träffa fel ("Holland" i "Münsterland på cykel – slott, flamingor och Holland"). Hittas ingen destination flaggas resan och visas inte på kartan förrän
    du valt en.
 3. Destinationer som saknar koordinater slås upp hos OpenStreetMap (med Photon som reserv när OpenStreetMap

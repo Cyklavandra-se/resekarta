@@ -56,7 +56,7 @@ $cvrk_visible = array_filter(
 			return false;
 		}
 		if ( '' !== $cvrk_search ) {
-			$hay = $r['trip']['title'] . ' ' . ( $r['dest'] ? $r['dest']['name'] : '' );
+			$hay = $r['trip']['title'] . ' ' . ( $r['dest'] ? $r['dest']['name'] : '' ) . ' ' . $r['trip']['place'];
 			if ( false === mb_stripos( $hay, $cvrk_search ) ) {
 				return false;
 			}

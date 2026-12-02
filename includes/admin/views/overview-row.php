@@ -44,6 +44,8 @@ $cvrk_edit = get_edit_post_link( $cvrk_t['id'] );
 			if ( ! Destinations::has_point( $cvrk_r['dest'] ) ) {
 				echo ' <span class="cvrk-warn">(saknar koordinater)</span>';
 			}
+		} elseif ( $cvrk_t['own_point'] && '' !== $cvrk_t['place'] ) {
+			echo esc_html( $cvrk_t['place'] ) . ' <span class="cvrk-muted">(egen punkt)</span>';
 		} else {
 			echo '<span class="cvrk-muted">–</span>';
 		}
