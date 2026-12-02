@@ -127,6 +127,9 @@ de sparas inte som kopior.
 - Lista med nyckelord → destination. Den översta regeln vars nyckelord finns i resans svenska namn
   (skiftlägesokänsligt) vinner. Ordningen ska gå att ändra.
 - Används bara när en resa saknar destination.
+- **Beslut (1.0.10):** en regelträff flaggas också Kontrollera ("Destination från regeln "X" – kontrollera"),
+  eftersom breda nyckelord träffar fel ("Bayern" i "Lechdalen och Bayerns gamla städer"). Pär har rensat
+  bort de breda reglerna (Bayern, Donau m.fl.) i december 2026.
 
 ### 5. Automatisk destination för nya resor
 
@@ -140,12 +143,22 @@ I den här ordningen, bara om destination saknas:
    `forstaKandaPlats`.
 3. Annars: ingen destination, resan visas inte på kartan, och den flaggas.
 - Gissade destinationer flaggas "Kontrollera" och syns tydligt i översikten och i mejlet.
+- **Tillägg efter fas 4** (`Day_Program::names_to_try`):
+  - **Rundtur** (1.0.12): en ort som finns på dag 1 och där sista dagen slutar (målet i "A – B"/"A till B",
+    annars någon ort på dagen; dagar utan ort som "Hemresa" hoppas över) prövas först.
+    Stjärnresor där sista dagen inte nämner orten (Kitzbühel) fångas inte – Pär sätter dem själv.
+  - Namn som förekommer på flera dagar prövas före mittendagarna; komma delar namn (1.0.5).
+  - Hittas inget sätts flaggan "Ingen destination hittades – … (orsak)" och resan prövas igen i
+    följande körningar (`Automation::retry_unresolved`).
 
 ### 6. Geokodning
 
 - Använd OpenStreetMap Nominatim (gratis, ingen nyckel): max 1 anrop per sekund, en riktig `User-Agent`
   med kontaktadress från inställningarna, cacha svaren. Inga massanrop – bara nya destinationer.
 - Gör geokodningen så att den går att byta (t.ex. till Google Geocoding med nyckel) via en inställning.
+- **Läget:** Nominatim svarar ofta HTTP 629 till one.com:s delade IP. Då pausas Nominatim en timme och
+  **Photon** (photon.komoot.io) används som reserv; Photon-svar godtas bara när namnet stämmer.
+  Knappen Hämta koordinater gör uppslaget i Pärs webbläsare (1.0.6).
 
 ### 7. Översättningar (WPML)
 
@@ -333,3 +346,42 @@ Gör en fas i taget, testa den, och låt Pär prova innan nästa. Committa ofta 
   eller en GitHub Action på taggade versioner.
 - Pär installerar via Tillägg → Lägg till nytt → Ladda upp. Ange alltid versionsnummer i pluginhuvudet
   och en kort ändringslogg.
+
+## Läget nu (december 2026)
+
+Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.12). Kodstycket i Code
+Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan dess står i `CHANGELOG.md`.
+
+### Så släpps en ny version
+
+1. Gör ändringen på grenen `claude/relaxed-brahmagupta-7ptq8c`, höj `Version:` och `VERSION` i
+   `resekarta.php` och skriv en rad i `CHANGELOG.md` (på svenska, för Pär). Kör `vendor/bin/phpunit`.
+2. Skapa en PR mot `main` och bevaka den. Fråga Pär "Ska jag merga och bygga X?".
+3. Först när Pär skriver **"Merga och bygg X"**: merga PR:en (med PR:ens fullständiga head-SHA), starta
+   arbetsflödet `release.yml` på `main`, snabbspola grenen till `origin/main` och kontrollera att releasen
+   `vX` har `resekarta.zip`.
+4. Pär uppdaterar i WordPress: Tillägg → Sök efter uppdatering (uppdateringar via GitHub-releaser,
+   `includes/updater.php`, samma som Förstasida-tillägget).
+
+### Sajten – sådant som visat sig
+
+- **WP Fastest Cache** cachar sidor för utloggade. Listsidorna hämtas därför med `?cvrk_fresh=<tid>`
+  (1.0.9), annars syns inte en nyss publicerad resa. När kartan ändras töms WPFC-cachen för sidorna med
+  kartan (`class-page-cache.php`).
+- Resesidan kan stå öppen i redigeraren när listsidorna läses (ett par minuter efter publicering). Rutan
+  Resekarta sparar därför bara fält som ändrats (`Trip_Box::changed_fields`, 1.0.11).
+- Kartan körs via WP-Cron över http ibland – adresser till kartans bibliotek är rotrelativa (1.0.3).
+- iPad/Safari tappar WebGL-kontexten; vektorkartan återskapas, och efter tre förluster används klassisk
+  karta (1.0.4).
+- Sajtens bilder har 10 px rundade hörn; kartans iframe har samma (raka i helskärm) (1.0.8).
+- Aktiva språk i WPML är fler än de fem i specen (t.ex. isländska `is`; engelska kan ha koden `en-us`).
+  Kartan följer med automatiskt; språk utan knapptexter visar engelska.
+
+### Lokal testmiljö (molnsessionen)
+
+Se `tests/local/README.md`. Sajten ligger i `/tmp/claude-0/site` (WordPress + fejkad WPML, användare
+admin/admin). Efter omstart av containern:
+`mkdir -p /run/mysqld && chown mysql:mysql /run/mysqld && mysqld_safe &` och
+`cd /tmp/claude-0/site && PHP_CLI_SERVER_WORKERS=4 php -S localhost:8890 router.php &`.
+Playwright-skripten skriver skärmbilder till `shots/` (gitignorerad).
+
