@@ -1,5 +1,8 @@
 # Ändringslogg – Resekarta
 
+## 1.0.12
+- **Snabbredigera:** fältet Ny destination visades hela tiden, fast det bara ska synas när man valt + Ny destination… i listan. Ett namn som skrevs där medan listan stod på – ingen – sparades inte. Nu är fältet dolt tills det behövs, och skriver man ändå ett namn med – ingen – vald skapas (eller väljs) destinationen.
+
 ## 1.0.11
 - **Den automatiska destinationen raderas inte längre när man sparar sidan.** Om resans sida var öppen i redigeraren när listsidorna lästes (ett par minuter efter publicering) och man sedan klickade Uppdatera, sparades rutan Resekarta med de gamla, tomma värdena – destinationen försvann men Kontrollera-flaggan blev kvar (det hände Charmiga Kitzbühel). Nu sparar rutan bara det man faktiskt ändrat i den.
 

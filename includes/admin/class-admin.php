@@ -420,6 +420,9 @@ final class Admin {
 			'check_done' => ! empty( $in['check_done'] ),
 		);
 		$dest = isset( $in['destination'] ) ? (string) $in['destination'] : '0';
+		if ( '0' === $dest && isset( $in['new_destination'] ) && '' !== trim( (string) $in['new_destination'] ) ) {
+			$dest = 'new'; // A name typed without choosing "+ Ny destination…" in the list.
+		}
 		if ( 'new' === $dest ) {
 			$dest = self::create_destination_from_input( isset( $in['new_destination'] ) ? $in['new_destination'] : '' );
 			if ( is_wp_error( $dest ) ) {
