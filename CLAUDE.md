@@ -107,6 +107,7 @@ för uppladdning, Google-adress som reserv. **Allt det ska bort.** Inne i WordPr
 | Synlighet | Auto / Dölj / Visa |
 | Destination | Koppling till en destination (se nedan) |
 | Egen punkt | Lat/Lng som vinner över destinationens punkt (för att flytta en enskild resa) |
+| Plats | Ortnamnet till den egna punkten när den kommer från dagsprogrammet (`cvrk_place`, 1.0.14) |
 | Kontrollera | Flagga + text när något gissats, t.ex. "Destination hämtad från dagsprogrammet (dag 4)" |
 
 Namn, bild (utvald bild), SEO-beskrivning (AIOSEO) och taggar läses alltid direkt från sidan –
@@ -126,36 +127,36 @@ de sparas inte som kopior.
 
 - Lista med nyckelord → destination. Den översta regeln vars nyckelord finns i resans svenska namn
   (skiftlägesokänsligt) vinner. Ordningen ska gå att ändra.
-- Används bara när en resa saknar destination.
-- **Beslut (1.0.14):** en ort från dagsprogrammet blir resans **egen punkt** (`cvrk_lat`/`cvrk_lng`) med
-  ortnamnet i `cvrk_place` (visas som `region` på kartan när resan saknar destination). Ingen destination
-  skapas – Pär vill nästan aldrig ha två resor på samma punkt. Reglerna ger fortfarande en destination.
-- **Beslut (1.0.13):** dagsprogrammet prövas **före** reglerna; reglerna är bara reserv när sidan saknar
-  dagsprogram som ger en ort ("Holland" träffade "Münsterland på cykel – slott, flamingor och Holland").
-  Är platsuppslaget nere används ingen regel – resan prövas igen nästa körning.
+- Används bara som reserv: när en ny resa saknar plats och dagsprogrammet inte gav någon ort (se 5).
 - **Beslut (1.0.10):** en regelträff flaggas också Kontrollera ("Destination från regeln "X" – kontrollera"),
   eftersom breda nyckelord träffar fel ("Bayern" i "Lechdalen och Bayerns gamla städer"). Pär har rensat
   bort de breda reglerna (Bayern, Donau m.fl.) i december 2026.
 
-### 5. Automatisk destination för nya resor
+### 5. Automatisk plats för nya resor
 
-I den här ordningen, bara om destination saknas:
-1. Destinationsreglerna.
-2. **Dagsprogrammet**: läs rubrikerna "Dag N – …" / "Dag N: …" i sidans innehåll. Pröva dagarna i mitten
-   först (på en 8-dagarsresa: 4, 5, 3, 6 …), första och sista dagen sist. Plocka ortnamn ur rubriken
-   (ord med stor bokstav; vid "A till B" prövas B först; hoppa över ord som Ledig, Hemresa, Ankomst,
-   Välkommen, Transfer, Avresa). Första namn som geokodningen hittar blir destinationen, med koordinater.
-   Logiken finns färdig i `Kod.gs`: `platsFranDagsprogram`, `lasDagsprogram`, `platsKandidater`,
-   `forstaKandaPlats`.
-3. Annars: ingen destination, resan visas inte på kartan, och den flaggas.
+**Så fungerar det nu (1.0.14)** – bara om resan saknar både destination och egen punkt:
+1. **Dagsprogrammet**: läs rubrikerna "Dag N – …" / "Dag N: …" i sidans innehåll (`Day_Program`).
+   Ordning: rundturens ort (se nedan), namn som förekommer på flera dagar, sedan dagarna i mitten
+   (på en 8-dagarsresa: 4, 5, 3, 6 …), första och sista dagen sist. Ortnamn = ord med stor bokstav;
+   vid "A till B" prövas B först; ord som Ledig, Hemresa, Ankomst, Välkommen, Transfer, Avresa hoppas över.
+   Första namn som är en befintlig destination med punkt, eller som geokodningen hittar, blir resans
+   **egen punkt** (`cvrk_lat`/`cvrk_lng`) med ortnamnet i `cvrk_place`. **Ingen destination skapas** –
+   Pär vill nästan aldrig ha två resor på samma punkt. Kartans `region` = destinationens namn, annars
+   `cvrk_place`, annars titeln.
+2. **Destinationsreglerna** – bara som reserv när dagsprogrammet inte gav någon ort. Ger en destination.
+   Är platsuppslaget nere används ingen regel; resan prövas igen nästa körning.
+3. Annars: ingen plats, resan visas inte på kartan, och den flaggas "Ingen destination hittades – … (orsak)".
+   Den prövas igen i följande körningar (`Automation::retry_unresolved`).
+
+Historik: specen hade reglerna först och dagsprogrammet skapade destinationer. Ändrat i 1.0.13 (regeln
+"Holland" träffade "Münsterland på cykel – slott, flamingor och Holland") och 1.0.14 (egen punkt).
+
 - Gissade destinationer flaggas "Kontrollera" och syns tydligt i översikten och i mejlet.
-- **Tillägg efter fas 4** (`Day_Program::names_to_try`):
+- Detaljer i `Day_Program::names_to_try`:
   - **Rundtur** (1.0.12): en ort som finns på dag 1 och där sista dagen slutar (målet i "A – B"/"A till B",
     annars någon ort på dagen; dagar utan ort som "Hemresa" hoppas över) prövas först.
     Stjärnresor där sista dagen inte nämner orten (Kitzbühel) fångas inte – Pär sätter dem själv.
-  - Namn som förekommer på flera dagar prövas före mittendagarna; komma delar namn (1.0.5).
-  - Hittas inget sätts flaggan "Ingen destination hittades – … (orsak)" och resan prövas igen i
-    följande körningar (`Automation::retry_unresolved`).
+  - Komma delar namn ("Caputh, Petzow och Werder") (1.0.5).
 
 ### 6. Geokodning
 
@@ -380,6 +381,9 @@ Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan de
 - iPad/Safari tappar WebGL-kontexten; vektorkartan återskapas, och efter tre förluster används klassisk
   karta (1.0.4).
 - Sajtens bilder har 10 px rundade hörn; kartans iframe har samma (raka i helskärm) (1.0.8).
+- Flera gamla resor delar destination (21 grupper i december 2026, t.ex. Salzkammergut 4, Wachau 3).
+  Det är oftast varianter av samma resa och får vara kvar; Pär ger enskilda resor egen punkt vid behov.
+  "Drömresa Ecuador och Galapagos med SvD" låg två gånger på kartan.
 - Aktiva språk i WPML är fler än de fem i specen (t.ex. isländska `is`; engelska kan ha koden `en-us`).
   Kartan följer med automatiskt; språk utan knapptexter visar engelska.
 
