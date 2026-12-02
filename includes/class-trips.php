@@ -21,6 +21,7 @@ final class Trips {
 	const META_DESTINATION    = 'cvrk_destination';    // Term ID in cvrk_destination.
 	const META_LAT            = 'cvrk_lat';            // Own point.
 	const META_LNG            = 'cvrk_lng';
+	const META_PLACE          = 'cvrk_place';          // Name of the own point's place (from the day programme).
 	const META_CHECK          = 'cvrk_check';          // Non-empty = "Kontrollera", with the reason.
 	const META_FIRST_SEEN     = 'cvrk_first_seen';
 	const META_LAST_SEEN      = 'cvrk_last_seen';
@@ -104,6 +105,7 @@ final class Trips {
 			'visibility'      => isset( self::VISIBILITIES[ $visibility ] ) ? $visibility : 'auto',
 			'destination'     => (int) $m( self::META_DESTINATION ),
 			'own_point'       => ( null !== $lat && null !== $lng ) ? array( $lat, $lng ) : null,
+			'place'           => $m( self::META_PLACE ),
 			'check'           => $m( self::META_CHECK ),
 			'first_seen'      => $m( self::META_FIRST_SEEN ),
 			'last_seen'       => $m( self::META_LAST_SEEN ),
@@ -212,8 +214,9 @@ final class Trips {
 			$raw_lng = trim( (string) ( isset( $data['lng'] ) ? $data['lng'] : '' ) );
 			if ( '' === $raw_lat && '' === $raw_lng ) {
 				if ( $trip['own_point'] ) {
-					$changes[ self::META_LAT ] = '';
-					$changes[ self::META_LNG ] = '';
+					$changes[ self::META_LAT ]   = '';
+					$changes[ self::META_LNG ]   = '';
+					$changes[ self::META_PLACE ] = ''; // The place name belongs to the point.
 				}
 			} else {
 				$lat = Destinations::coordinate( $raw_lat, 90 );

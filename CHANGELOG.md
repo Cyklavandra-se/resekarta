@@ -1,5 +1,8 @@
 # Ändringslogg – Resekarta
 
+## 1.0.14
+- **Nya resor får en egen punkt i stället för en delad destination.** Orten som hittas i dagsprogrammet blir resans egen punkt, och ortens namn visas i kartans ruta ("Münster"). Ingen ny destination skapas, så två resor hamnar inte på samma punkt. Översikten visar orten med "(egen punkt)", och rutan Resekarta visar namnet vid Egen punkt. Tas den egna punkten bort försvinner också ortnamnet. Destinationsreglerna (reserven) ger fortfarande en destination.
+
 ## 1.0.13
 - **Dagsprogrammet prövas före destinationsreglerna.** Reglerna letar bara efter ett ord någonstans i resans namn och träffade fel när namnet nämner en plats man bara passerar ("Münsterland på cykel – slott, flamingor och Holland" fick Holland). Dagsprogrammet visar var resan faktiskt går – här en rundtur som börjar och slutar i Münster. Reglerna används nu bara när sidan saknar ett dagsprogram som ger en ort. Går platsuppslaget inte att nå väntar resan till nästa körning i stället för att falla tillbaka på en regel.
 

@@ -192,6 +192,7 @@ final class Map_Data {
 				'title' => $trip['title'],
 				'cat'   => $trip['category'],
 				'dest'  => $dest,
+				'place' => $trip['own_point'] ? $trip['place'] : '',
 				'lat'   => (float) $point[0],
 				'lng'   => (float) $point[1],
 				'img'   => $img ? self::site_scheme( (string) $img ) : '',
@@ -238,7 +239,7 @@ final class Map_Data {
 					'title'  => '' !== $title ? $title : self::title( $item['id'] ),
 					'url'    => self::permalink( $page, $wpml_code ),
 					'desc'   => Descriptions::get( $page ),
-					'region' => $item['dest'] ? Destinations::name_in( $item['dest'], $wpml_code ) : '',
+					'region' => $item['dest'] ? Destinations::name_in( $item['dest'], $wpml_code ) : ( isset( $item['place'] ) ? (string) $item['place'] : '' ),
 				)
 			);
 		}

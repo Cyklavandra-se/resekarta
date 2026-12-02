@@ -127,6 +127,9 @@ de sparas inte som kopior.
 - Lista med nyckelord → destination. Den översta regeln vars nyckelord finns i resans svenska namn
   (skiftlägesokänsligt) vinner. Ordningen ska gå att ändra.
 - Används bara när en resa saknar destination.
+- **Beslut (1.0.14):** en ort från dagsprogrammet blir resans **egen punkt** (`cvrk_lat`/`cvrk_lng`) med
+  ortnamnet i `cvrk_place` (visas som `region` på kartan när resan saknar destination). Ingen destination
+  skapas – Pär vill nästan aldrig ha två resor på samma punkt. Reglerna ger fortfarande en destination.
 - **Beslut (1.0.13):** dagsprogrammet prövas **före** reglerna; reglerna är bara reserv när sidan saknar
   dagsprogram som ger en ort ("Holland" träffade "Münsterland på cykel – slott, flamingor och Holland").
   Är platsuppslaget nere används ingen regel – resan prövas igen nästa körning.
@@ -352,7 +355,7 @@ Gör en fas i taget, testa den, och låt Pär prova innan nästa. Committa ofta 
 
 ## Läget nu (december 2026)
 
-Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.13). Kodstycket i Code
+Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.14). Kodstycket i Code
 Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan dess står i `CHANGELOG.md`.
 
 ### Så släpps en ny version

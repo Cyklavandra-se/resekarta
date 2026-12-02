@@ -160,7 +160,7 @@ final class Automation {
 			self::$new[ $id ]   = array(
 				'title'       => Map_Data::title( $id ),
 				'category'    => $trip['category'],
-				'destination' => $dest ? $dest['name'] : '',
+				'destination' => $dest ? $dest['name'] : ( $trip['own_point'] ? $trip['place'] : '' ),
 				'how'         => $how,
 				'check'       => $trip['check'],
 				'url'         => (string) get_permalink( $id ),
@@ -170,7 +170,8 @@ final class Automation {
 	}
 
 	/**
-	 * Give a trip without destination one: the day programme first, then the rules.
+	 * Give a trip without destination or own point a place: the day programme first (an own
+	 * point with the place name), then the rules (a destination).
 	 * The day programme names the places the trip actually visits (and a round trip its base);
 	 * a rule only looks for a word anywhere in the name, which goes wrong when the name mentions
 	 * a place the trip just passes ("… slott, flamingor och Holland" → Holland). Rules are used
@@ -180,14 +181,18 @@ final class Automation {
 	 * @return string How: 'has', 'rule', 'program', 'none'.
 	 */
 	public static function auto_destination( $id ) {
-		if ( (int) get_post_meta( $id, Trips::META_DESTINATION, true ) ) {
+		$trip = Trips::get( $id );
+		if ( $trip['destination'] || $trip['own_point'] ) {
 			return 'has';
 		}
 		$why       = '';
 		$temporary = false;
 		$found     = self::from_program( $id, $why, $temporary );
 		if ( $found ) {
-			update_post_meta( $id, Trips::META_DESTINATION, $found['destination'] );
+			// Its own point, not a shared destination: two trips seldom belong on the same spot.
+			update_post_meta( $id, Trips::META_LAT, (string) $found['lat'] );
+			update_post_meta( $id, Trips::META_LNG, (string) $found['lng'] );
+			update_post_meta( $id, Trips::META_PLACE, $found['name'] );
 			update_post_meta( $id, Trips::META_CHECK, sprintf( self::NOTE_PROGRAM, $found['day'] ) );
 			return 'program';
 		}
@@ -240,11 +245,12 @@ final class Automation {
 
 	/**
 	 * A place in the day programme that is a known destination with a point, or that the
-	 * geocoder finds as a town or area. Names on several days first, then the middle days.
+	 * geocoder finds as a town or area. Round trips' base, names on several days, then the
+	 * middle days. No destination is created: the trip gets the place as its own point.
 	 *
 	 * @param int    $id
 	 * @param string $why Set to the reason when nothing is found (shown in the flag).
-	 * @return array|null array( 'destination' => term ID, 'day' => int )
+	 * @return array|null array( 'name' => string, 'lat' => float, 'lng' => float, 'day' => int )
 	 */
 	public static function from_program( $id, &$why = '', &$temporary = false ) {
 		$post = get_post( $id );
@@ -262,8 +268,9 @@ final class Automation {
 		foreach ( Day_Program::names_to_try( $days ) as $n ) {
 			$name  = $n['name'];
 			$known = Destinations::find_by_name( $name );
-			if ( $known && Destinations::has_point( Destinations::get( $known ) ) ) {
-				return array( 'destination' => $known, 'day' => $n['day'] );
+			$kdest = $known ? Destinations::get( $known ) : null;
+			if ( Destinations::has_point( $kdest ) ) {
+				return array( 'name' => $kdest['name'], 'lat' => $kdest['lat'], 'lng' => $kdest['lng'], 'day' => $n['day'] );
 			}
 			if ( $lookups++ >= self::MAX_LOOKUPS ) {
 				break;
@@ -277,18 +284,7 @@ final class Automation {
 			}
 			$tried[] = $name;
 			if ( $point ) {
-				$data = array(
-					'lat' => $point['lat'],
-					'lng' => $point['lng'],
-				);
-				if ( $known ) {
-					Destinations::update( $known, $data, false );
-					return array( 'destination' => $known, 'day' => $n['day'] );
-				}
-				$new = Destinations::create( $name, $data );
-				if ( ! is_wp_error( $new ) ) {
-					return array( 'destination' => $new, 'day' => $n['day'] );
-				}
+				return array( 'name' => $name, 'lat' => $point['lat'], 'lng' => $point['lng'], 'day' => $n['day'] );
 			}
 		}
 		$why = $tried ? 'prövade ' . implode( ', ', array_slice( $tried, 0, 8 ) ) : 'inga ortnamn i dagsprogrammet';

@@ -108,7 +108,13 @@ final class Trip_Box {
 			</div>
 
 			<fieldset class="cvrk-point">
-				<legend><strong>Egen punkt</strong> <span class="cvrk-muted">(valfri – flyttar bara den här resan)</span></legend>
+				<legend><strong>Egen punkt</strong>
+					<?php if ( $trip['own_point'] && '' !== $trip['place'] ) : ?>
+						– <?php echo esc_html( $trip['place'] ); ?>
+					<?php else : ?>
+						<span class="cvrk-muted">(valfri – flyttar bara den här resan)</span>
+					<?php endif; ?>
+				</legend>
 				<label>Lat <input type="text" name="cvrk_trip[lat]" class="cvrk-lat" value="<?php echo esc_attr( $trip['own_point'] ? $trip['own_point'][0] : '' ); ?>" size="9" inputmode="decimal"></label>
 				<label>Lng <input type="text" name="cvrk_trip[lng]" class="cvrk-lng" value="<?php echo esc_attr( $trip['own_point'] ? $trip['own_point'][1] : '' ); ?>" size="9" inputmode="decimal"></label>
 				<?php
