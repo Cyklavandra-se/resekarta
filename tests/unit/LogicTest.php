@@ -105,4 +105,17 @@ final class LogicTest extends TestCase {
 		$this->assertTrue( Trips::needs_action( $this->trip( array( 'check' => 'x' ) ), Trips::map_status( $this->trip(), $dest ) ) );
 		$this->assertFalse( Trips::needs_action( $this->trip(), Trips::map_status( $this->trip( array( 'visibility' => 'hide' ) ), null ) ) );
 	}
+
+	public function test_trip_box_saves_only_changed_fields() {
+		$shown  = array( 'category' => '', 'visibility' => 'auto', 'destination' => '0', 'lat' => '', 'lng' => '' );
+		$posted = array( 'category' => '', 'visibility' => 'auto', 'destination' => '0', 'lat' => '', 'lng' => '' );
+		// Nothing touched: a destination set meanwhile by the automatic run is kept.
+		$this->assertSame( array(), \CV_Resekarta\Admin\Trip_Box::changed_fields( $posted, $shown ) );
+		// Only the changed field.
+		$this->assertSame( array( 'visibility' => 'hide' ), \CV_Resekarta\Admin\Trip_Box::changed_fields( array( 'visibility' => 'hide' ) + $posted, $shown ) );
+		// Lat and Lng go together.
+		$this->assertSame( array( 'lat' => '47.4', 'lng' => '' ), \CV_Resekarta\Admin\Trip_Box::changed_fields( array( 'lat' => '47.4' ) + $posted, $shown ) );
+		// Without the shown values (old form), everything is saved as before.
+		$this->assertSame( $posted, \CV_Resekarta\Admin\Trip_Box::changed_fields( $posted, array() ) );
+	}
 }
