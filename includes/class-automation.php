@@ -21,6 +21,7 @@ final class Automation {
 	const MAX_LOOKUPS   = 15; // Per trip, when reading the day programme.
 	const MAX_GEOCODE   = 10; // Destinations per run.
 	const NOTE_PROGRAM  = 'Destination hämtad från dagsprogrammet – kontrollera (dag %d)';
+	const NOTE_RULE     = 'Destination från regeln "%s" – kontrollera';
 	const NOTE_NONE     = 'Ingen destination hittades – välj destination';
 	const NOTE_GEOCODED = 'Koordinaterna för %s hämtades automatiskt – kontrollera';
 
@@ -182,8 +183,11 @@ final class Automation {
 		$rule = Rules::match( Map_Data::title( $id ), Rules::all() );
 		if ( $rule && Destinations::get( $rule['destination'] ) ) {
 			update_post_meta( $id, Trips::META_DESTINATION, (int) $rule['destination'] );
-			if ( self::is_none_note( (string) get_post_meta( $id, Trips::META_CHECK, true ) ) ) {
-				delete_post_meta( $id, Trips::META_CHECK );
+			// A rule can hit the wrong trip ("Bayern" in "Lechdalen och Bayerns gamla städer"),
+			// so it is flagged like a guess from the day programme.
+			$current = (string) get_post_meta( $id, Trips::META_CHECK, true );
+			if ( '' === $current || self::is_none_note( $current ) ) {
+				update_post_meta( $id, Trips::META_CHECK, sprintf( self::NOTE_RULE, $rule['keyword'] ) );
 			}
 			return 'rule';
 		}
@@ -418,6 +422,9 @@ final class Automation {
 				$cat  = isset( Trips::CATEGORIES[ $t['category'] ] ) ? Trips::CATEGORIES[ $t['category'] ] : 'ingen kategori';
 				$dest = '' !== $t['destination'] ? $t['destination'] : 'INGEN DESTINATION';
 				$note = '';
+				if ( 'rule' === $t['how'] ) {
+					$note = preg_match( '/regeln "(.+)"/u', $t['check'], $m ) ? ' (från regeln "' . $m[1] . '" – kontrollera)' : ' (från en destinationsregel – kontrollera)';
+				}
 				if ( 'program' === $t['how'] ) {
 					$note = preg_match( '/\(dag (\d+)\)/', $t['check'], $m ) ? ' (från dagsprogrammet, dag ' . $m[1] . ' – gissad, kontrollera)' : ' (gissad – kontrollera)';
 				}
@@ -467,7 +474,7 @@ final class Automation {
 					'category'    => 'guidad',
 					'destination' => 'Andorra & östra Pyrenéerna',
 					'how'         => 'rule',
-					'check'       => '',
+					'check'       => sprintf( self::NOTE_RULE, 'Andorra' ),
 					'url'         => home_url( '/vandra/guidade/andorra/' ),
 				),
 				array(

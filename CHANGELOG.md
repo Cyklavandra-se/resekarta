@@ -1,5 +1,8 @@
 # Ändringslogg – Resekarta
 
+## 1.0.10
+- **Regelträffar flaggas Kontrollera.** När en destinationsregel ger en ny resa dess destination flaggas resan "Destination från regeln "Bayern" – kontrollera", och mejlet säger vilken regel som slog till. En regel kan träffa fel ("Bayern" i "Lechdalen och Bayerns gamla städer"). Markera som kontrollerad tar bort flaggan som vanligt.
+
 ## 1.0.9
 - **Nya resor hittas direkt efter publicering.** Listsidorna lästes ibland ur sidcachen (WP Fastest Cache), en sparad kopia från före publiceringen där den nya resan inte fanns. Då kom resan inte med förrän nästa natt (det hände Lechdalen och Bayerns gamla städer). Nu läses alltid en färsk version.
 
