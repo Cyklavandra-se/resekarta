@@ -44,7 +44,7 @@ $cvrk_row = function ( $i, $keyword, $destination ) {
 		Admin::notice( sprintf( 'Reglerna är sparade (%d st).', isset( $_GET['antal'] ) ? (int) $_GET['antal'] : count( $cvrk_rules ) ) );
 	}
 	?>
-	<p>När en ny resa saknar destination prövas reglerna uppifrån. Den första regel vars nyckelord finns i resans svenska namn avgör destinationen (stora och små bokstäver spelar ingen roll). Dra i <span class="dashicons dashicons-menu"></span> för att ändra ordningen. Rader utan nyckelord eller destination tas bort när du sparar.</p>
+	<p>Reglerna används bara när en ny resa saknar destination <strong>och</strong> dagsprogrammet på sidan inte gav någon ort (dagsprogrammet prövas först). Då prövas reglerna uppifrån. Den första regel vars nyckelord finns i resans svenska namn avgör destinationen (stora och små bokstäver spelar ingen roll). Dra i <span class="dashicons dashicons-menu"></span> för att ändra ordningen. Rader utan nyckelord eller destination tas bort när du sparar.</p>
 
 	<p class="cvrk-rule-tester">
 		<label for="cvrk-rule-test"><strong>Prova ett namn:</strong></label>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Automation: new trips get a destination by themselves (rules, then the day programme),
+ * Automation: new trips get a destination by themselves (the day programme, then the rules),
  * destinations without coordinates are looked up, the night run keeps everything up to date,
  * and Pär gets an e-mail when something happened.
  *
@@ -170,9 +170,12 @@ final class Automation {
 	}
 
 	/**
-	 * Give a trip without destination one: rules first, then the day programme.
-	 * When nothing is found, the flag says why (so it can be fixed), and the trip is tried
-	 * again on later runs (see retry_unresolved()).
+	 * Give a trip without destination one: the day programme first, then the rules.
+	 * The day programme names the places the trip actually visits (and a round trip its base);
+	 * a rule only looks for a word anywhere in the name, which goes wrong when the name mentions
+	 * a place the trip just passes ("… slott, flamingor och Holland" → Holland). Rules are used
+	 * when the page has no usable day programme. When nothing is found, the flag says why, and
+	 * the trip is tried again on later runs (see retry_unresolved()).
 	 *
 	 * @return string How: 'has', 'rule', 'program', 'none'.
 	 */
@@ -180,23 +183,24 @@ final class Automation {
 		if ( (int) get_post_meta( $id, Trips::META_DESTINATION, true ) ) {
 			return 'has';
 		}
-		$rule = Rules::match( Map_Data::title( $id ), Rules::all() );
+		$why       = '';
+		$temporary = false;
+		$found     = self::from_program( $id, $why, $temporary );
+		if ( $found ) {
+			update_post_meta( $id, Trips::META_DESTINATION, $found['destination'] );
+			update_post_meta( $id, Trips::META_CHECK, sprintf( self::NOTE_PROGRAM, $found['day'] ) );
+			return 'program';
+		}
+		// When the place lookup is down, wait for the next run rather than fall back on a rule.
+		$rule = $temporary ? null : Rules::match( Map_Data::title( $id ), Rules::all() );
 		if ( $rule && Destinations::get( $rule['destination'] ) ) {
 			update_post_meta( $id, Trips::META_DESTINATION, (int) $rule['destination'] );
-			// A rule can hit the wrong trip ("Bayern" in "Lechdalen och Bayerns gamla städer"),
-			// so it is flagged like a guess from the day programme.
+			// A rule can hit the wrong trip, so it is flagged like a guess.
 			$current = (string) get_post_meta( $id, Trips::META_CHECK, true );
 			if ( '' === $current || self::is_none_note( $current ) ) {
 				update_post_meta( $id, Trips::META_CHECK, sprintf( self::NOTE_RULE, $rule['keyword'] ) );
 			}
 			return 'rule';
-		}
-		$why   = '';
-		$found = self::from_program( $id, $why );
-		if ( $found ) {
-			update_post_meta( $id, Trips::META_DESTINATION, $found['destination'] );
-			update_post_meta( $id, Trips::META_CHECK, sprintf( self::NOTE_PROGRAM, $found['day'] ) );
-			return 'program';
 		}
 		$current = (string) get_post_meta( $id, Trips::META_CHECK, true );
 		if ( '' === $current || self::is_none_note( $current ) ) {
@@ -242,7 +246,7 @@ final class Automation {
 	 * @param string $why Set to the reason when nothing is found (shown in the flag).
 	 * @return array|null array( 'destination' => term ID, 'day' => int )
 	 */
-	public static function from_program( $id, &$why = '' ) {
+	public static function from_program( $id, &$why = '', &$temporary = false ) {
 		$post = get_post( $id );
 		$days = Day_Program::read( self::rendered_content( $id ) );
 		if ( ! $days && $post ) {
@@ -267,7 +271,8 @@ final class Automation {
 			try {
 				$point = Geocoder::lookup( $name, true );
 			} catch ( \RuntimeException $e ) {
-				$why = $e->getMessage() . ' – prövas igen vid nästa körning';
+				$why       = $e->getMessage() . ' – prövas igen vid nästa körning';
+				$temporary = true;
 				return null;
 			}
 			$tried[] = $name;

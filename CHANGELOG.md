@@ -1,5 +1,8 @@
 # Ändringslogg – Resekarta
 
+## 1.0.13
+- **Dagsprogrammet prövas före destinationsreglerna.** Reglerna letar bara efter ett ord någonstans i resans namn och träffade fel när namnet nämner en plats man bara passerar ("Münsterland på cykel – slott, flamingor och Holland" fick Holland). Dagsprogrammet visar var resan faktiskt går – här en rundtur som börjar och slutar i Münster. Reglerna används nu bara när sidan saknar ett dagsprogram som ger en ort. Går platsuppslaget inte att nå väntar resan till nästa körning i stället för att falla tillbaka på en regel.
+
 ## 1.0.12
 - **Rundturer får sin start- och slutort som destination.** Börjar och slutar dagsprogrammet på samma ort ("Dag 1: Ankomst till Girona" … "Dag 4: Olot – Girona" eller "Hemresa från Girona") blir den orten destination, före orterna mitt i resan. Står det bara "Hemresa" sista dagen jämförs med den sista dagen som nämner en ort.
 - **Snabbredigera:** fältet Ny destination visades hela tiden, fast det bara ska synas när man valt + Ny destination… i listan. Ett namn som skrevs där medan listan stod på – ingen – sparades inte. Nu är fältet dolt tills det behövs, och skriver man ändå ett namn med – ingen – vald skapas (eller väljs) destinationen.
