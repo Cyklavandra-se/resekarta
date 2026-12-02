@@ -40,6 +40,7 @@ final class Trip_Box {
 		if ( ! Trips::is_trip( $post->ID ) ) {
 			?>
 			<p class="cvrk-muted">Sidan finns inte på någon av listsidorna och är inte en resa på kartan.</p>
+			<input type="hidden" name="cvrk_trip[form]" value="add">
 			<label><input type="checkbox" name="cvrk_trip[add]" value="1"> Visa den här sidan på kartan som en resa</label>
 			<?php
 			return;
@@ -54,6 +55,10 @@ final class Trip_Box {
 		}
 		?>
 		<div class="cvrk cvrk-box">
+			<input type="hidden" name="cvrk_trip[form]" value="edit">
+			<?php foreach ( self::shown_values( $trip ) as $cvrk_key => $cvrk_value ) : ?>
+				<input type="hidden" name="cvrk_trip[shown][<?php echo esc_attr( $cvrk_key ); ?>]" value="<?php echo esc_attr( $cvrk_value ); ?>">
+			<?php endforeach; ?>
 			<?php if ( $error ) : ?>
 				<p class="cvrk-warn"><?php echo esc_html( $error ); ?></p>
 			<?php endif; ?>
@@ -134,15 +139,26 @@ final class Trip_Box {
 			}
 			return;
 		}
+		// The page became a trip while the editor was open (the lists were read a couple of
+		// minutes after publishing): the box had no fields, so there is nothing to save.
+		if ( ! isset( $in['form'] ) || 'edit' !== $in['form'] ) {
+			return;
+		}
 
-		$data = array(
-			'category'    => isset( $in['category'] ) ? $in['category'] : '',
-			'visibility'  => isset( $in['visibility'] ) ? $in['visibility'] : 'auto',
-			'destination' => isset( $in['destination'] ) ? $in['destination'] : 0,
-			'lat'         => isset( $in['lat'] ) ? $in['lat'] : '',
-			'lng'         => isset( $in['lng'] ) ? $in['lng'] : '',
+		$data = self::changed_fields(
+			array(
+				'category'    => isset( $in['category'] ) ? $in['category'] : '',
+				'visibility'  => isset( $in['visibility'] ) ? $in['visibility'] : 'auto',
+				'destination' => isset( $in['destination'] ) ? $in['destination'] : 0,
+				'lat'         => isset( $in['lat'] ) ? $in['lat'] : '',
+				'lng'         => isset( $in['lng'] ) ? $in['lng'] : '',
+			),
+			isset( $in['shown'] ) && is_array( $in['shown'] ) ? $in['shown'] : array()
 		);
-		if ( 'new' === $data['destination'] ) {
+		if ( ! $data ) {
+			return;
+		}
+		if ( isset( $data['destination'] ) && 'new' === $data['destination'] ) {
 			$id = Admin::create_destination_from_input( isset( $in['new_destination'] ) ? $in['new_destination'] : '' );
 			if ( is_wp_error( $id ) ) {
 				self::error( $id->get_error_message() );
@@ -155,6 +171,46 @@ final class Trip_Box {
 		if ( is_wp_error( $res ) ) {
 			self::error( $res->get_error_message() . ' Inget i rutan Resekarta sparades.' );
 		}
+	}
+
+	/** The box's values as shown when the editor was opened (strings, as the form posts them). */
+	public static function shown_values( array $trip ) {
+		return array(
+			'category'    => (string) $trip['category_manual'],
+			'visibility'  => (string) $trip['visibility'],
+			'destination' => (string) (int) $trip['destination'],
+			'lat'         => $trip['own_point'] ? (string) $trip['own_point'][0] : '',
+			'lng'         => $trip['own_point'] ? (string) $trip['own_point'][1] : '',
+		);
+	}
+
+	/**
+	 * Only the fields that were changed in the box. A field left as it was shown is not saved,
+	 * so that a change made meanwhile (a destination set by the automatic run while the page was
+	 * open in the editor) is not overwritten by the old value. Pure.
+	 *
+	 * @param array $posted Values from the form.
+	 * @param array $shown  Values when the form was shown (empty: save everything).
+	 * @return array
+	 */
+	public static function changed_fields( array $posted, array $shown ) {
+		if ( ! $shown ) {
+			return $posted;
+		}
+		$same = function ( $key ) use ( $posted, $shown ) {
+			return isset( $shown[ $key ] ) && trim( (string) $posted[ $key ] ) === trim( (string) $shown[ $key ] );
+		};
+		$out = array();
+		foreach ( array( 'category', 'visibility', 'destination' ) as $key ) {
+			if ( ! $same( $key ) ) {
+				$out[ $key ] = $posted[ $key ];
+			}
+		}
+		if ( ! $same( 'lat' ) || ! $same( 'lng' ) ) {
+			$out['lat'] = $posted['lat'];
+			$out['lng'] = $posted['lng'];
+		}
+		return $out;
 	}
 
 	private static function error( $message ) {

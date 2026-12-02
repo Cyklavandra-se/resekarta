@@ -1,5 +1,8 @@
 # Ändringslogg – Resekarta
 
+## 1.0.11
+- **Den automatiska destinationen raderas inte längre när man sparar sidan.** Om resans sida var öppen i redigeraren när listsidorna lästes (ett par minuter efter publicering) och man sedan klickade Uppdatera, sparades rutan Resekarta med de gamla, tomma värdena – destinationen försvann men Kontrollera-flaggan blev kvar (det hände Charmiga Kitzbühel). Nu sparar rutan bara det man faktiskt ändrat i den.
+
 ## 1.0.10
 - **Regelträffar flaggas Kontrollera.** När en destinationsregel ger en ny resa dess destination flaggas resan "Destination från regeln "Bayern" – kontrollera", och mejlet säger vilken regel som slog till. En regel kan träffa fel ("Bayern" i "Lechdalen och Bayerns gamla städer"). Markera som kontrollerad tar bort flaggan som vanligt.
 
