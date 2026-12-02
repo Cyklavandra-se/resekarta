@@ -217,7 +217,7 @@ final class List_Scanner {
 			if ( null !== $pre ) {
 				$out[ $i ] = $pre;
 			} else {
-				$pending[ $i ] = $url;
+				$pending[ $i ] = self::fresh_url( $url );
 			}
 		}
 		if ( $pending && class_exists( '\WpOrg\Requests\Requests' ) && count( $pending ) > 1 ) {
@@ -252,6 +252,15 @@ final class List_Scanner {
 		}
 		ksort( $out );
 		return $out;
+	}
+
+	/**
+	 * The URL with a query parameter that changes every time, so that a page cache (WP Fastest
+	 * Cache, one.com) gives a freshly rendered list instead of a saved copy. A copy from before a
+	 * new trip was published does not show it, and the trip would wait until the next night.
+	 */
+	public static function fresh_url( $url ) {
+		return add_query_arg( 'cvrk_fresh', time(), $url );
 	}
 
 	/** One URL with up to three attempts. */
