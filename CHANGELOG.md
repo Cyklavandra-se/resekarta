@@ -1,5 +1,9 @@
 # Ändringslogg – Resekarta
 
+## 1.0.15
+- **Kartan zoomar inte längre när man rullar förbi den.** Mushjulet zoomar först när besökaren har klickat i kartan, och slutar zooma när musen lämnar den. Då kan man rulla sidan förbi kartan utan att fastna i den. (+ och − fungerar som förut, liksom att nypa på mobilen.)
+- **Färgförklaring i kartans hörn.** En liten ruta uppe till höger visar Cykel = blå, Vandring = grön, Guidad = gul, på besökarens språk. Den syns alltid, även med `filters="no"`. På mobilen ligger den under knappen Återställ vy, och den döljs medan en resa är öppen.
+
 ## 1.0.14
 - **Nya resor får en egen punkt i stället för en delad destination.** Orten som hittas i dagsprogrammet blir resans egen punkt, och ortens namn visas i kartans ruta ("Münster"). Ingen ny destination skapas, så två resor hamnar inte på samma punkt. Översikten visar orten med "(egen punkt)", och rutan Resekarta visar namnet vid Egen punkt. Tas den egna punkten bort försvinner också ortnamnet. Destinationsreglerna (reserven) ger fortfarande en destination.
 
