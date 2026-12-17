@@ -132,6 +132,10 @@ Kartan visas med kortkoden `[resekarta]` – samma som förut, så befintliga si
 Kortkoden är densamma på alla språk – kartan visas på sidans språk. Besökaren kan visa kartan i **helskärm**
 med knappen under + och − (på iPhone öppnas den i stället ensam i en ny flik). Kartan går också att länka
 direkt: `https://cyklavandra.se/wp-content/uploads/resekarta/karta.html?lang=sv` (med samma `tag=`, `kat=` …).
+
+Mushjulet zoomar först när besökaren har klickat i kartan, och slutar när musen lämnar den. Då fastnar
+sidrullningen inte i kartan. Uppe till höger finns en liten färgförklaring (Cykel = blå, Vandring = grön,
+Guidad = gul) på besökarens språk. Den syns alltid, även med `filters="no"`.
 `[resekarta_test]` fungerar alltid och är till för att prova kartan innan bytet (se Övergång).
 
 ---

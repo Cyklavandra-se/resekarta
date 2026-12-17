@@ -213,6 +213,9 @@ Tilläggets `[resekarta]` slås på under Inställningar; `[resekarta_test]` fun
 - Förvalen (`kat`, `arstid`) ska förstå orden på alla språk (t.ex. `cycling`, `pyöräily`, `spring`,
   `forår`, `kevät`), som de redan gör för norska.
 - Standardstil: Ljus färgad (OpenFreeMap `bright`). Övrigt beteende som idag.
+- **Beslut (1.0.15):** `scrollWheelZoom: false`; ett klick i kartan slår på zoom med mushjulet och `mouseout`
+  stänger av den. En färgförklaring (Leaflet-kontroll `.fargruta`, uppe till höger, texter `T.cykel/vandring/guidad`)
+  syns alltid, även med `filters="no"`; på mobil under Återställ vy, dold medan en popup är öppen.
 
 Knapptexter för de nya språken (samma nycklar som `TEXTER.sv` i kartan). Visa dem för Pär innan
 du publicerar – han kan vilja ändra ordval:
@@ -356,7 +359,7 @@ Gör en fas i taget, testa den, och låt Pär prova innan nästa. Committa ofta 
 
 ## Läget nu (december 2026)
 
-Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.14). Kodstycket i Code
+Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.15). Kodstycket i Code
 Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan dess står i `CHANGELOG.md`.
 
 ### Så släpps en ny version
