@@ -491,6 +491,19 @@
   /* While a trip is open, the controls at the bottom would cover its "Läs mer" button. */
   .map-wrap.popup-open .stilval,
   .map-wrap.popup-open .reset-btn { display: none; }
+  /* Förklaring av färgerna (uppe till höger). */
+  .fargruta {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 7px 10px; background: rgba(255,255,255,.95); border: 1px solid rgba(0,0,0,.18);
+    border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1);
+    font: 500 12px 'Inter', sans-serif; color: var(--ink); line-height: 1.2;
+  }
+  .fargruta__rad { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .fargruta__prick {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--c);
+    border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.18); flex: 0 0 auto;
+  }
+  .map-wrap.popup-open .fargruta { display: none; }
   .stilval a.aktiv { color: var(--ink); font-weight: 700; text-decoration: none; }
 
   /* ---------- Responsive ---------- */
@@ -521,6 +534,9 @@
     .reset-filters { padding: 2px 4px; }
     /* Reset view in the top right corner, so it does not cover the style and language box. */
     .reset-btn { top: 10px; bottom: auto; right: 10px; padding: 7px 10px; min-height: 34px; font-size: 12.5px; }
+    /* Under knappen Återställ vy, som här ligger uppe till höger. */
+    .leaflet-top.leaflet-right { top: 46px; }
+    .fargruta { padding: 5px 8px; font-size: 11.5px; gap: 3px; }
     .stilval { left: 10px; bottom: 24px; padding: 6px 8px; gap: 6px; max-width: calc(100% - 20px); }
   }
   @media (max-height: 720px) {
@@ -887,13 +903,33 @@ const TILE_PROVIDERS = {
 
 const map = L.map('map', {
   zoomControl: true,
-  scrollWheelZoom: true,
+  scrollWheelZoom: false, // Slås på vid klick i kartan, så att sidan kan rullas förbi den.
   worldCopyJump: true,
   minZoom: 2,
   maxZoom: 18,
   attributionControl: true,
   preferCanvas: false
 }).setView([30, 5], 2);
+
+// Rullhjulet zoomar först när besökaren har klickat i kartan, och slutar när musen lämnar den.
+map.on('click', () => map.scrollWheelZoom.enable());
+map.on('mouseout', () => map.scrollWheelZoom.disable());
+
+// Förklaring av färgerna, uppe till höger. Visas alltid, även med filters=no.
+(function farger() {
+  const Ruta = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd() {
+      const div = L.DomUtil.create('div', 'fargruta');
+      div.innerHTML = ['cykel', 'vandring', 'guidad']
+        .map(k => '<span class="fargruta__rad"><span class="fargruta__prick pin--' + k + '"></span>' + T[k] + '</span>')
+        .join('');
+      L.DomEvent.disableClickPropagation(div);
+      return div;
+    }
+  });
+  map.addControl(new Ruta());
+})();
 
 // The open trip must fit in the map: popup height = map height minus room for the tip,
 // the marker and Leaflet's pan padding. The controls at the bottom are hidden meanwhile.
