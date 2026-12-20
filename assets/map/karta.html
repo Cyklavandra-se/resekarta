@@ -657,6 +657,9 @@
 <script>
 // Språk med kartdata, och standardstil – fylls i av tillägget när kartan byggs.
 const SPRAK = /*CVRK-SPRAK*/{{SPRAK}}/*CVRK-SPRAK*/;
+// Språk som är dolda i WPML: kartan finns på dem (för den som ser de dolda sidorna),
+// men de visas inte i språkvalet.
+const DOLDA = /*CVRK-DOLDA*/{{DOLDA}}/*CVRK-DOLDA*/;
 const STANDARDSTIL = '{{STIL}}';
 const LANG = (function valjSprak() {
   const finns = k => SPRAK.indexOf(k) >= 0;
@@ -824,7 +827,9 @@ const TEXTER = {
     helskarm: 'Pantalla completa', helskarm_av: 'Surt de la pantalla completa',
   },
 };
-const T = TEXTER[LANG] || TEXTER[LANG.split('-')[0]] || TEXTER.en;
+// Grundspråket: en-us → en (texter och ortnamn finns per grundspråk).
+const BAS = LANG.split('-')[0];
+const T = TEXTER[LANG] || TEXTER[BAS] || TEXTER.en;
 
 /* ======================================================================
    ?filters=no döljer filterraden helt (kartan tar då hela höjden).
@@ -1092,7 +1097,7 @@ const VEKTOR_ATTR = '<a href="https://openfreemap.org" target="_blank" rel="noop
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a>';
 const NAMN_FALT = LANG === 'no'
   ? ['coalesce', ['get', 'name:nb'], ['get', 'name:no'], ['get', 'name']]
-  : ['coalesce', ['get', 'name:' + LANG.split('-')[0]], ['get', 'name']];
+  : ['coalesce', ['get', 'name:' + BAS], ['get', 'name']];
 
 function oversattEtiketter(ml) {
   (ml.getStyle().layers || []).forEach(l => {
@@ -1185,13 +1190,15 @@ setVektorKarta(startStil);
     try { localStorage.setItem('cv_kartstil', sel.value); } catch (e) {}
   });
   const val = document.getElementById('sprakval');
-  SPRAK.forEach((k, i) => {
+  // Dolda språk visas inte – utom det som visas nu (på en dold sida).
+  const VAL = SPRAK.filter(k => DOLDA.indexOf(k) < 0 || k === LANG);
+  VAL.forEach((k, i) => {
     const a = document.createElement('a');
     a.href = '#'; a.dataset.lang = k; a.textContent = k.toUpperCase();
     if (i) val.appendChild(document.createTextNode(' '));
     val.appendChild(a);
   });
-  if (SPRAK.length < 2) document.getElementById('stilval').classList.add('ett-sprak');
+  if (VAL.length < 2) document.getElementById('stilval').classList.add('ett-sprak');
   document.querySelectorAll('#stilval [data-lang]').forEach(a => {
     if (a.dataset.lang === LANG) a.classList.add('aktiv');
     a.addEventListener('click', ev => {
@@ -1476,10 +1483,12 @@ function fitAll() {
     vandring: 'vandring', vandra: 'vandring', vandre: 'vandring', vandringer: 'vandring',
     walking: 'vandring', walk: 'vandring', hiking: 'vandring', hike: 'vandring',
     vaellus: 'vandring', vaeltaminen: 'vandring', patikointi: 'vandring',
-    gefuhrt: 'guidad', gefuhrte: 'guidad', guiado: 'guidad', guiados: 'guidad', guiat: 'guidad', guiats: 'guidad',
-    rad: 'cykel', radfahren: 'cykel', radreise: 'cykel', fahrrad: 'cykel', bicicleta: 'cykel', bici: 'cykel', ciclismo: 'cykel',
-    wandern: 'vandring', wanderung: 'vandring', wanderreise: 'vandring', senderismo: 'vandring', senderisme: 'vandring',
-    caminar: 'vandring', caminata: 'vandring', excursionismo: 'vandring' };
+    gefuhrt: 'guidad', gefuhrte: 'guidad', gefuhrten: 'guidad', guiado: 'guidad', guiados: 'guidad',
+    guiada: 'guidad', guiadas: 'guidad', guiat: 'guidad', guiats: 'guidad',
+    rad: 'cykel', radfahren: 'cykel', radreise: 'cykel', radreisen: 'cykel', fahrrad: 'cykel', bici: 'cykel',
+    ciclismo: 'cykel', cicloturismo: 'cykel', bicicleta: 'cykel', cicloturisme: 'cykel', ciclisme: 'cykel',
+    wandern: 'vandring', wanderung: 'vandring', wanderreise: 'vandring', wanderreisen: 'vandring',
+    senderismo: 'vandring', senderisme: 'vandring', caminar: 'vandring', caminata: 'vandring', excursionismo: 'vandring' };
   const ARSTID = { var: 'Vår', sommar: 'Sommar', sommer: 'Sommar', host: 'Höst', vinter: 'Vinter',
     forar: 'Vår', efterar: 'Höst',
     spring: 'Vår', summer: 'Sommar', autumn: 'Höst', fall: 'Höst', winter: 'Vinter',

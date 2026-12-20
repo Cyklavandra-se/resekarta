@@ -16,6 +16,26 @@ const FAKE_WPML_LANGS = array(
 	'ca' => 'Català',
 );
 
+// Hidden languages (WPML → Languages → Hidden languages): left out of wpml_active_languages
+// unless the user has chosen to see them, like real WPML.
+const FAKE_WPML_HIDDEN = array( 'ca' );
+
+/** Stand-in for WPML's SitePress: all active languages, hidden ones too. */
+class Fake_WPML_SitePress {
+	public function get_active_languages() {
+		$out = array();
+		$i   = 1;
+		foreach ( FAKE_WPML_LANGS as $code => $name ) {
+			$out[ $code ] = array( 'id' => $i++, 'code' => $code, 'native_name' => $name );
+		}
+		return $out;
+	}
+	public function get_setting( $key, $default = false ) {
+		return 'hidden_languages' === $key ? FAKE_WPML_HIDDEN : $default;
+	}
+}
+$GLOBALS['sitepress'] = new Fake_WPML_SitePress();
+
 add_action( 'init', function () {
 	register_taxonomy_for_object_type( 'post_tag', 'page' );
 } );
@@ -23,7 +43,12 @@ add_action( 'init', function () {
 add_filter( 'wpml_active_languages', function ( $v, $args = array() ) {
 	$out = array();
 	$i   = 1;
+	$show = function_exists( 'get_current_user_id' ) && get_current_user_id() && get_user_meta( get_current_user_id(), 'icl_show_hidden_languages', true );
 	foreach ( FAKE_WPML_LANGS as $code => $name ) {
+		if ( in_array( $code, FAKE_WPML_HIDDEN, true ) && ! $show ) {
+			$i++;
+			continue;
+		}
 		$out[ $code ] = array( 'id' => $i++, 'code' => $code, 'native_name' => $name, 'language_code' => $code, 'url' => home_url( 'sv' === $code ? '/' : "/$code/" ) );
 	}
 	return $out;
@@ -36,7 +61,7 @@ add_filter( 'wpml_current_language', function () {
 		return $GLOBALS['fake_wpml_lang'];
 	}
 	$path = isset( $_SERVER['REQUEST_URI'] ) ? parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '/';
-	if ( preg_match( '~^/(no|da|fi|en)/~', (string) $path, $m ) ) {
+	if ( preg_match( '~^/(no|da|fi|en|de|es|ca)/~', (string) $path, $m ) ) {
 		return $m[1];
 	}
 	if ( is_singular() ) {

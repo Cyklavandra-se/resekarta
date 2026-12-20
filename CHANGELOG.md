@@ -1,5 +1,8 @@
 # Ändringslogg – Resekarta
 
+## 1.0.17
+- **Dolda språk i WPML följer med kartan.** Kartan byggs nu alltid för alla språk, även de som är dolda i WPML (katalanska, spanska och tyska i december 2026). Förut berodde det på vem som startade byggningen: byggdes kartan medan du var inloggad kom de dolda språken med, byggdes den i bakgrunden kom de inte med. Därför fick den katalanska sidan en svensk karta. Nu visas kartan på rätt språk på en dold sida, så att du kan granska den, men dolda språk syns aldrig i kartans språkval för besökarna. När du gör ett språk synligt i WPML kommer det med i språkvalet nästa gång kartan byggs. Under Resekarta → Karta står vilka språk som är dolda.
+
 ## 1.0.16
 - **Kartan finns på tyska, spanska och katalanska.** Knapptexterna, färgförklaringen och rutorna för resorna visas på språket, och ortnamnen i bakgrundskartan också. Förvalen i adressen förstår orden på de nya språken (`kat=radfahren`, `kat=senderismo`, `arstid=frühling`, `arstid=tardor` …). Sidor med `[resekarta]` på de språken behöver inte ändras – kartan följer WPML.
 - **Destinationsnamn på de nya språken.** Ett 60-tal destinationer har fått namn på tyska, spanska och katalanska där de skiljer sig från svenska (Bodensee, Lago de Constanza, Llac de Constança …). De fylls i av sig själva första gången du öppnar adminpanelen efter uppdateringen – bara i tomma fält, så namn du själv skrivit ändras inte. Ändra under Resekarta → Destinationer.

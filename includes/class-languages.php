@@ -35,7 +35,12 @@ class Languages {
 	}
 
 	/**
-	 * Active languages, default language first.
+	 * Active languages, default language first – hidden WPML languages included.
+	 *
+	 * WPML's wpml_active_languages leaves out hidden languages unless the current user has
+	 * chosen to see them, so the result would depend on who happens to trigger a map build
+	 * (Pär in the admin, or WP-Cron with no user). WPML's own list of active languages
+	 * (SitePress::get_active_languages) has them all; hidden() says which are hidden.
 	 *
 	 * @return array code => array( 'code' => , 'name' => native name )
 	 */
@@ -45,13 +50,23 @@ class Languages {
 		}
 		$default = $this->default_code();
 		$out     = array();
-		$langs   = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0, 'orderby' => 'id' ) );
-		if ( is_array( $langs ) ) {
+		$lists   = array( apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0, 'orderby' => 'id' ) ) );
+		$sp      = isset( $GLOBALS['sitepress'] ) ? $GLOBALS['sitepress'] : null;
+		if ( is_object( $sp ) && method_exists( $sp, 'get_active_languages' ) ) {
+			array_unshift( $lists, $sp->get_active_languages() ); // Ordered by id, like the filter.
+		}
+		foreach ( $lists as $langs ) {
+			if ( ! is_array( $langs ) ) {
+				continue;
+			}
 			foreach ( $langs as $code => $l ) {
-				$code         = isset( $l['code'] ) ? $l['code'] : $code;
+				$code = is_array( $l ) && isset( $l['code'] ) ? (string) $l['code'] : (string) $code;
+				if ( '' === $code || isset( $out[ $code ] ) ) {
+					continue;
+				}
 				$out[ $code ] = array(
 					'code' => $code,
-					'name' => isset( $l['native_name'] ) ? $l['native_name'] : $code,
+					'name' => is_array( $l ) && ! empty( $l['native_name'] ) ? $l['native_name'] : $code,
 				);
 			}
 		}
@@ -62,6 +77,22 @@ class Languages {
 		$first             = array( $default => $out[ $default ] );
 		$this->active_cache = $first + $out;
 		return $this->active_cache;
+	}
+
+	/**
+	 * WPML codes of active languages that are hidden (WPML → Languages → Hidden languages).
+	 * They get map data, but are not offered in the map's language picker.
+	 *
+	 * @return string[]
+	 */
+	public function hidden() {
+		$hidden = apply_filters( 'wpml_setting', null, 'hidden_languages' );
+		if ( ! is_array( $hidden ) ) {
+			$sp     = isset( $GLOBALS['sitepress'] ) ? $GLOBALS['sitepress'] : null;
+			$hidden = is_object( $sp ) && method_exists( $sp, 'get_setting' ) ? $sp->get_setting( 'hidden_languages', array() ) : array();
+		}
+		$hidden = is_array( $hidden ) ? array_map( 'strval', $hidden ) : array();
+		return array_values( array_diff( array_intersect( $hidden, $this->codes() ), array( $this->default_code() ) ) );
 	}
 
 	/** Codes of active languages, default first. */

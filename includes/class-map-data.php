@@ -152,8 +152,9 @@ final class Map_Data {
 
 		// The version also follows the map page itself, so browsers fetch a changed map after an update.
 		$template          = (string) @md5_file( PLUGIN_DIR . '/assets/map/karta.html' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
-		$report['version'] = substr( md5( $hashes . VERSION . Settings::get( 'map_style' ) . $template ), 0, 10 );
-		$html              = self::render_html( $codes, $report['version'] );
+		$report['hidden']  = array_values( array_intersect( array_map( array( Languages::class, 'map_code' ), $langs->hidden() ), $codes ) );
+		$report['version'] = substr( md5( $hashes . VERSION . Settings::get( 'map_style' ) . $template . implode( ',', $report['hidden'] ) ), 0, 10 );
+		$html              = self::render_html( $codes, $report['version'], $report['hidden'] );
 		if ( '' === $html || ! self::write( $dir . 'karta.html', $html ) ) {
 			$report['errors'][] = 'Kunde inte skriva karta.html';
 		}
@@ -313,7 +314,7 @@ final class Map_Data {
 	}
 
 	/** The map page with library paths, languages, default style and version filled in. */
-	public static function render_html( array $codes, $version ) {
+	public static function render_html( array $codes, $version, array $hidden = array() ) {
 		$template = (string) file_get_contents( PLUGIN_DIR . '/assets/map/karta.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( '' === $template ) {
 			return '';
@@ -325,6 +326,7 @@ final class Map_Data {
 			array(
 				'{{VENDOR}}'  => esc_url( $vendor ),
 				'{{SPRAK}}'   => wp_json_encode( array_values( $codes ) ),
+				'{{DOLDA}}'   => wp_json_encode( array_values( $hidden ) ),
 				'{{STIL}}'    => preg_replace( '/[^a-z]/', '', (string) Settings::get( 'map_style' ) ),
 				'{{VERSION}}' => preg_replace( '/[^a-z0-9]/', '', (string) $version ),
 			)
