@@ -82,7 +82,11 @@ $cvrk_error = get_option( 'cvrk_map_error' );
 				<?php foreach ( $cvrk_build['languages'] as $cvrk_code => $cvrk_l ) : ?>
 					<?php $cvrk_old = Map_Data::read_file( Map_Compare::old_file( $cvrk_code ) ); ?>
 					<tr>
-						<td><strong><?php echo esc_html( $cvrk_name( $cvrk_code ) ); ?></strong> <span class="cvrk-muted"><?php echo esc_html( $cvrk_code ); ?></span></td>
+						<td><strong><?php echo esc_html( $cvrk_name( $cvrk_code ) ); ?></strong> <span class="cvrk-muted"><?php echo esc_html( $cvrk_code ); ?></span>
+							<?php if ( in_array( $cvrk_code, isset( $cvrk_build['hidden'] ) ? (array) $cvrk_build['hidden'] : array(), true ) ) : ?>
+								<br><span class="cvrk-muted">Dolt i WPML – visas inte i kartans språkval</span>
+							<?php endif; ?>
+						</td>
 						<td><?php echo (int) $cvrk_l['trips']; ?></td>
 						<td>
 							<?php echo (int) $cvrk_l['translated']; ?>

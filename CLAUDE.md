@@ -359,7 +359,7 @@ Gör en fas i taget, testa den, och låt Pär prova innan nästa. Committa ofta 
 
 ## Läget nu (december 2026)
 
-Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.15). Kodstycket i Code
+Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.16). Kodstycket i Code
 Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan dess står i `CHANGELOG.md`.
 
 ### Så släpps en ny version
@@ -389,6 +389,12 @@ Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan de
   "Drömresa Ecuador och Galapagos med SvD" låg två gånger på kartan.
 - Aktiva språk i WPML är fler än de fem i specen (t.ex. isländska `is`; engelska kan ha koden `en-us`).
   Kartan följer med automatiskt; språk utan knapptexter visar engelska.
+- **Dolda språk** (WPML → Språk → Dolda språk; katalanska `ca`, spanska `es`, tyska `de` i december 2026):
+  `wpml_active_languages` tar bara med dem för inloggade som valt att se dem, så kartan berodde på vem som
+  byggde den. Sedan 1.0.16 tar `Languages::active()` med alla (via `$sitepress->get_active_languages()`),
+  `Languages::hidden()` läser inställningen `hidden_languages`, och kartan får listan `DOLDA`: datafil och
+  texter finns, men språket visas inte i språkvalet (utom på en dold sida). Knapptexter finns för sv, no, da,
+  fi, en, de, es, ca; `is` visar engelska.
 
 ### Lokal testmiljö (molnsessionen)
 

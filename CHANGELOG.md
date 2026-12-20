@@ -1,5 +1,10 @@
 # Ändringslogg – Resekarta
 
+## 1.0.16
+- **Dolda språk i WPML följer med kartan.** Kartan byggs nu alltid för alla språk, även de som är dolda i WPML (katalanska, spanska och tyska i december 2026). Förut berodde det på vem som startade byggningen: byggdes kartan medan du var inloggad kom de dolda språken med, byggdes den i bakgrunden kom de inte med. Därför fick den katalanska sidan en svensk karta. Nu visas kartan på rätt språk på en dold sida, så att du kan granska den, men dolda språk syns aldrig i kartans språkval för besökarna. När du gör ett språk synligt i WPML kommer det med i språkvalet nästa gång kartan byggs. Under Resekarta → Karta står vilka språk som är dolda.
+- **Knapptexter på katalanska, spanska och tyska.** Förval i kortkoden förstår också orden på de språken (t.ex. `kat="radreise"`, `kat="senderismo"`, `arstid="tardor"`).
+- Engelska med kod `en-us` visar nu ortnamnen i kartan på engelska.
+
 ## 1.0.15
 - **Kartan zoomar inte längre när man rullar förbi den.** Mushjulet zoomar först när besökaren har klickat i kartan, och slutar zooma när musen lämnar den. Då kan man rulla sidan förbi kartan utan att fastna i den. (+ och − fungerar som förut, liksom att nypa på mobilen.)
 - **Färgförklaring i kartans hörn.** En liten ruta uppe till höger visar Cykel = blå, Vandring = grön, Guidad = gul, på besökarens språk. Den syns alltid, även med `filters="no"`. På mobilen ligger den under knappen Återställ vy, och den döljs medan en resa är öppen.
