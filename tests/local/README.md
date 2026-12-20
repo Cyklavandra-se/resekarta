@@ -2,7 +2,7 @@
 
 Används bara under utvecklingen – följer inte med i `resekarta.zip`.
 
-- `fake-wpml.php` – en minimal ersättare för WPML (språk sv/no/da/fi/en, översättningar via post meta).
+- `fake-wpml.php` – en minimal ersättare för WPML (språk sv/no/da/fi/en/de/es/ca, översättningar via post meta).
 - `cvrk-test-fixtures.php` – serverar sparade kopior av listsidorna, så att "Läs listsidorna" fungerar utan nät.
 - `build-site.php` – bygger en kopia av sajtens sidstruktur (sökvägar, titlar, utdrag, taggar, norska
   översättningar) från en ögonblicksbild av sajtens publika REST-API.

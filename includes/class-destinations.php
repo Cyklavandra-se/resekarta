@@ -122,7 +122,12 @@ final class Destinations {
 	/** Name in a language; the Swedish name when no translation is stored. */
 	public static function name_in( array $dest, $lang ) {
 		$lang = Languages::map_code( $lang );
-		return ! empty( $dest['names'][ $lang ] ) ? $dest['names'][ $lang ] : $dest['name'];
+		if ( ! empty( $dest['names'][ $lang ] ) ) {
+			return $dest['names'][ $lang ];
+		}
+		// "es-es", "de-de", "en-us": fall back on the base language's name.
+		$base = strtok( $lang, '-_' );
+		return $base && ! empty( $dest['names'][ $base ] ) ? $dest['names'][ $base ] : $dest['name'];
 	}
 
 	public static function has_point( $dest ) {

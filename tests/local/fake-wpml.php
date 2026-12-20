@@ -11,6 +11,9 @@ const FAKE_WPML_LANGS = array(
 	'da' => 'Dansk',
 	'fi' => 'Suomi',
 	'en' => 'English',
+	'de' => 'Deutsch',
+	'es' => 'Español',
+	'ca' => 'Català',
 );
 
 add_action( 'init', function () {

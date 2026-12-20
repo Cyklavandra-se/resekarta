@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 $cvrk_files  = Importer::bundled_files();
 $cvrk_labels = array(
 	'destinations' => array( 'Destinationer', 'destinationer.csv', 'Destination, Lat, Lng, Sökord för karta, Norskt namn' ),
-	'names'        => array( 'Destinationsnamn på andra språk', 'destinationsnamn.json', 'no/da/fi/en' ),
+	'names'        => array( 'Destinationsnamn på andra språk', 'destinationsnamn.json', 'no/da/fi/en/de/es/ca' ),
 	'rules'        => array( 'Destinationsregler', 'destinationsregler.csv', 'Nyckelord, Destination – i ordning' ),
 	'trips'        => array( 'Resor', 'resor.csv', 'Fliken Resor' ),
 );

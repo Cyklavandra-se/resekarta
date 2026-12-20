@@ -772,8 +772,59 @@ const TEXTER = {
     sprak: 'Language', kartstil: 'Map style',
     helskarm: 'Full screen', helskarm_av: 'Exit full screen',
   },
+  de: {
+    sidtitel: 'Unsere Reisen – interaktive Karte | Cykla & Vandra',
+    guidad: 'Geführt', cykel: 'Radreise', vandring: 'Wanderreise',
+    chip_guidad: 'Geführte', chip_cykel: 'Radfahren', chip_vandring: 'Wandern',
+    alla_arstider: 'Alle Jahreszeiten', 'Vår': 'Frühling', 'Sommar': 'Sommer', 'Höst': 'Herbst', 'Vinter': 'Winter',
+    alla_nivaer: 'Alle Stufen', niva: 'Stufe', niva1: 'Stufe 1', niva2: 'Stufe 2', niva3: 'Stufe 3', niva4: 'Stufe 4',
+    hund: 'Hundefreundlich', tag: 'Bahn', vin: 'Wein', langhelg: 'Langes Wochenende', familj: 'Familienreisen',
+    rensa: 'Filter zurücksetzen', rensa_titel: 'Alle Filter zurücksetzen',
+    vara_resor: 'Unsere Reisen', resor: 'Reisen',
+    aterstall: 'Ansicht zurücksetzen', aterstall_titel: 'Alle Reisen zeigen',
+    las_mer: 'Mehr lesen', svarighetsgrad: 'Schwierigkeitsgrad', basta_tid: 'Beste Reisezeit', hund_titel: 'Hunde willkommen',
+    karta: 'Karte unserer Reisen', f_kat: 'Kategorien filtern', f_ars: 'Jahreszeit wählen',
+    f_niva: 'Schwierigkeitsgrad wählen', f_ovr: 'Weitere Filter',
+    stil_positron: 'Hell', stil_liberty: 'Farbig', stil_bright: 'Hell farbig', stil_klassisk: 'Klassisch',
+    sprak: 'Sprache', kartstil: 'Kartenstil',
+    helskarm: 'Vollbild', helskarm_av: 'Vollbild beenden',
+  },
+  es: {
+    sidtitel: 'Nuestros viajes – mapa interactivo | Cykla & Vandra',
+    guidad: 'Guiado', cykel: 'Bicicleta', vandring: 'Senderismo',
+    chip_guidad: 'Guiados', chip_cykel: 'Bicicleta', chip_vandring: 'Senderismo',
+    alla_arstider: 'Todas las estaciones', 'Vår': 'Primavera', 'Sommar': 'Verano', 'Höst': 'Otoño', 'Vinter': 'Invierno',
+    alla_nivaer: 'Todos los niveles', niva: 'Nivel', niva1: 'Nivel 1', niva2: 'Nivel 2', niva3: 'Nivel 3', niva4: 'Nivel 4',
+    hund: 'Se admiten perros', tag: 'Tren', vin: 'Vino', langhelg: 'Fin de semana largo', familj: 'Viajes en familia',
+    rensa: 'Borrar filtros', rensa_titel: 'Borrar todos los filtros',
+    vara_resor: 'Nuestros viajes', resor: 'viajes',
+    aterstall: 'Restablecer vista', aterstall_titel: 'Mostrar todos los viajes',
+    las_mer: 'Leer más', svarighetsgrad: 'Dificultad', basta_tid: 'Mejor época', hund_titel: 'Perros bienvenidos',
+    karta: 'Mapa de nuestros viajes', f_kat: 'Filtrar categorías', f_ars: 'Elegir estación',
+    f_niva: 'Elegir dificultad', f_ovr: 'Otros filtros',
+    stil_positron: 'Claro', stil_liberty: 'En color', stil_bright: 'Claro en color', stil_klassisk: 'Clásico',
+    sprak: 'Idioma', kartstil: 'Estilo de mapa',
+    helskarm: 'Pantalla completa', helskarm_av: 'Salir de pantalla completa',
+  },
+  ca: {
+    sidtitel: 'Els nostres viatges – mapa interactiu | Cykla & Vandra',
+    guidad: 'Guiat', cykel: 'Bicicleta', vandring: 'Senderisme',
+    chip_guidad: 'Guiats', chip_cykel: 'Bicicleta', chip_vandring: 'Senderisme',
+    alla_arstider: 'Totes les estacions', 'Vår': 'Primavera', 'Sommar': 'Estiu', 'Höst': 'Tardor', 'Vinter': 'Hivern',
+    alla_nivaer: 'Tots els nivells', niva: 'Nivell', niva1: 'Nivell 1', niva2: 'Nivell 2', niva3: 'Nivell 3', niva4: 'Nivell 4',
+    hund: 'S\'admeten gossos', tag: 'Tren', vin: 'Vi', langhelg: 'Cap de setmana llarg', familj: 'Viatges en família',
+    rensa: 'Esborra els filtres', rensa_titel: 'Esborra tots els filtres',
+    vara_resor: 'Els nostres viatges', resor: 'viatges',
+    aterstall: 'Restableix la vista', aterstall_titel: 'Mostra tots els viatges',
+    las_mer: 'Llegeix més', svarighetsgrad: 'Dificultat', basta_tid: 'Millor època', hund_titel: 'Gossos benvinguts',
+    karta: 'Mapa dels nostres viatges', f_kat: 'Filtra les categories', f_ars: 'Tria l\'estació',
+    f_niva: 'Tria la dificultat', f_ovr: 'Altres filtres',
+    stil_positron: 'Clar', stil_liberty: 'En color', stil_bright: 'Clar en color', stil_klassisk: 'Clàssic',
+    sprak: 'Idioma', kartstil: 'Estil del mapa',
+    helskarm: 'Pantalla completa', helskarm_av: 'Surt de la pantalla completa',
+  },
 };
-const T = TEXTER[LANG] || TEXTER.en;
+const T = TEXTER[LANG] || TEXTER[LANG.split('-')[0]] || TEXTER.en;
 
 /* ======================================================================
    ?filters=no döljer filterraden helt (kartan tar då hela höjden).
@@ -1041,7 +1092,7 @@ const VEKTOR_ATTR = '<a href="https://openfreemap.org" target="_blank" rel="noop
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a>';
 const NAMN_FALT = LANG === 'no'
   ? ['coalesce', ['get', 'name:nb'], ['get', 'name:no'], ['get', 'name']]
-  : ['coalesce', ['get', 'name:' + LANG], ['get', 'name']];
+  : ['coalesce', ['get', 'name:' + LANG.split('-')[0]], ['get', 'name']];
 
 function oversattEtiketter(ml) {
   (ml.getStyle().layers || []).forEach(l => {
@@ -1404,8 +1455,8 @@ function fitAll() {
      ?kat=guidad            bara Guidade förvald (kat=cykel, kat=vandring, kat=guidad,cykel)
      ?arstid=var            årstid förvald (var, sommar, host, vinter)
      ?niva=2                nivå förvald (1, 2, 3 eller 4)
-   Å/ä/ö och orden på alla kartans språk fungerar också (sykkel, cycling, pyöräily,
-   sommer, spring, forår, kevät …).
+   Å/ä/ö och orden på alla kartans språk fungerar också (sykkel, cycling, pyöräily, radfahren,
+   bicicleta, sommer, spring, forår, kevät, frühling, primavera, tardor …).
    Kan stå i kartans egen adress eller i adressen till sidan som bäddar in den.
    ====================================================================== */
 (function forval() {
@@ -1424,11 +1475,18 @@ function fitAll() {
     pyoraily: 'cykel', pyora: 'cykel',
     vandring: 'vandring', vandra: 'vandring', vandre: 'vandring', vandringer: 'vandring',
     walking: 'vandring', walk: 'vandring', hiking: 'vandring', hike: 'vandring',
-    vaellus: 'vandring', vaeltaminen: 'vandring', patikointi: 'vandring' };
+    vaellus: 'vandring', vaeltaminen: 'vandring', patikointi: 'vandring',
+    gefuhrt: 'guidad', gefuhrte: 'guidad', guiado: 'guidad', guiados: 'guidad', guiat: 'guidad', guiats: 'guidad',
+    rad: 'cykel', radfahren: 'cykel', radreise: 'cykel', fahrrad: 'cykel', bicicleta: 'cykel', bici: 'cykel', ciclismo: 'cykel',
+    wandern: 'vandring', wanderung: 'vandring', wanderreise: 'vandring', senderismo: 'vandring', senderisme: 'vandring',
+    caminar: 'vandring', caminata: 'vandring', excursionismo: 'vandring' };
   const ARSTID = { var: 'Vår', sommar: 'Sommar', sommer: 'Sommar', host: 'Höst', vinter: 'Vinter',
     forar: 'Vår', efterar: 'Höst',
     spring: 'Vår', summer: 'Sommar', autumn: 'Höst', fall: 'Höst', winter: 'Vinter',
-    kevat: 'Vår', kesa: 'Sommar', syksy: 'Höst', talvi: 'Vinter' };
+    kevat: 'Vår', kesa: 'Sommar', syksy: 'Höst', talvi: 'Vinter',
+    fruhling: 'Vår', fruhjahr: 'Vår', herbst: 'Höst',
+    primavera: 'Vår', verano: 'Sommar', otono: 'Höst', invierno: 'Vinter',
+    estiu: 'Sommar', tardor: 'Höst', hivern: 'Vinter' };
   const NIVA = { 1: '1', 2: '2', 3: '3', 4: '4' };
 
   const kat = new Set(las('kat').split(',').map(norm).map(v => KAT[v]).filter(Boolean));
