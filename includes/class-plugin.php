@@ -20,6 +20,7 @@ final class Plugin {
 		Page_Cache::boot();
 
 		if ( is_admin() ) {
+			add_action( 'admin_init', array( Importer::class, 'maybe_fill_names' ) );
 			Admin\Admin::boot();
 		}
 	}

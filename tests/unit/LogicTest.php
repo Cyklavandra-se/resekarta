@@ -71,6 +71,22 @@ final class LogicTest extends TestCase {
 		$this->assertSame( 'da', Languages::map_code( 'da' ) );
 	}
 
+	public function test_destination_name_falls_back_on_base_language() {
+		$d = array( 'name' => 'Bodensjön', 'names' => array( 'de' => 'Bodensee', 'es' => 'Lago de Constanza' ) );
+		$this->assertSame( 'Bodensee', Destinations::name_in( $d, 'de' ) );
+		$this->assertSame( 'Lago de Constanza', Destinations::name_in( $d, 'es-es' ) );
+		$this->assertSame( 'Bodensjön', Destinations::name_in( $d, 'ca' ) );
+	}
+
+	public function test_bundled_names_cover_new_languages() {
+		$names = json_decode( file_get_contents( dirname( __DIR__, 2 ) . '/data/destinationsnamn.json' ), true );
+		foreach ( array( 'no', 'da', 'fi', 'en', 'de', 'es', 'ca' ) as $lang ) {
+			$this->assertNotEmpty( $names[ $lang ], $lang );
+		}
+		$this->assertSame( 'Bodensee', $names['de']['Bodensjön'] );
+		$this->assertSame( 'Pirineus', $names['ca']['Pyrenéerna'] );
+	}
+
 	private function trip( array $over = array() ) {
 		return array_merge(
 			array(

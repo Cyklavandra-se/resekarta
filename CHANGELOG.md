@@ -1,5 +1,10 @@
 # Ändringslogg – Resekarta
 
+## 1.0.16
+- **Kartan finns på tyska, spanska och katalanska.** Knapptexterna, färgförklaringen och rutorna för resorna visas på språket, och ortnamnen i bakgrundskartan också. Förvalen i adressen förstår orden på de nya språken (`kat=radfahren`, `kat=senderismo`, `arstid=frühling`, `arstid=tardor` …). Sidor med `[resekarta]` på de språken behöver inte ändras – kartan följer WPML.
+- **Destinationsnamn på de nya språken.** Ett 60-tal destinationer har fått namn på tyska, spanska och katalanska där de skiljer sig från svenska (Bodensee, Lago de Constanza, Llac de Constança …). De fylls i av sig själva första gången du öppnar adminpanelen efter uppdateringen – bara i tomma fält, så namn du själv skrivit ändras inte. Ändra under Resekarta → Destinationer.
+- Språkkoder som `es-es` eller `de-de` i WPML använder texterna och destinationsnamnen för `es` och `de`.
+
 ## 1.0.15
 - **Kartan zoomar inte längre när man rullar förbi den.** Mushjulet zoomar först när besökaren har klickat i kartan, och slutar zooma när musen lämnar den. Då kan man rulla sidan förbi kartan utan att fastna i den. (+ och − fungerar som förut, liksom att nypa på mobilen.)
 - **Färgförklaring i kartans hörn.** En liten ruta uppe till höger visar Cykel = blå, Vandring = grön, Guidad = gul, på besökarens språk. Den syns alltid, även med `filters="no"`. På mobilen ligger den under knappen Återställ vy, och den döljs medan en resa är öppen.

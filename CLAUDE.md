@@ -387,6 +387,9 @@ Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan de
 - Flera gamla resor delar destination (21 grupper i december 2026, t.ex. Salzkammergut 4, Wachau 3).
   Det är oftast varianter av samma resa och får vara kvar; Pär ger enskilda resor egen punkt vid behov.
   "Drömresa Ecuador och Galapagos med SvD" låg två gånger på kartan.
+- Kartan har knapptexter och destinationsnamn även på tyska, spanska och katalanska (`de`, `es`, `ca`, 1.0.16).
+  Namnen för språk som läggs till i `data/destinationsnamn.json` fylls i tomma fält vid nästa adminbesök
+  (`Importer::maybe_fill_names`).
 - Aktiva språk i WPML är fler än de fem i specen (t.ex. isländska `is`; engelska kan ha koden `en-us`).
   Kartan följer med automatiskt; språk utan knapptexter visar engelska.
 

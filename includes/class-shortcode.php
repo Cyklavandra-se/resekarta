@@ -38,7 +38,19 @@ final class Shortcode {
 		'da' => 'Kort over vores rejser',
 		'fi' => 'Kartta matkoistamme',
 		'en' => 'Map of our tours',
+		'de' => 'Karte unserer Reisen',
+		'es' => 'Mapa de nuestros viajes',
+		'ca' => 'Mapa dels nostres viatges',
 	);
+
+	/** iframe title in a language ("es-es" uses "es"), else English. */
+	public static function title( $lang ) {
+		$base = strtok( (string) $lang, '-_' );
+		if ( isset( self::TITLES[ $lang ] ) ) {
+			return self::TITLES[ $lang ];
+		}
+		return isset( self::TITLES[ $base ] ) ? self::TITLES[ $base ] : self::TITLES['en'];
+	}
 
 	/** @var string|null Callback that held [resekarta] before us, if any (e.g. the snippet). */
 	private static $other = null;
@@ -131,7 +143,7 @@ final class Shortcode {
 		return $style . sprintf(
 			'<iframe class="cvrk-karta" src="%s" title="%s" loading="lazy" allow="fullscreen" allowfullscreen style="display:block;width:100%%;height:80vh;min-height:480px;max-height:%dpx;border:0;border-radius:10px;overflow:hidden;"></iframe>',
 			esc_url( $src ),
-			esc_attr( isset( self::TITLES[ $lang ] ) ? self::TITLES[ $lang ] : self::TITLES['en'] ),
+			esc_attr( self::title( $lang ) ),
 			$hojd
 		);
 	}

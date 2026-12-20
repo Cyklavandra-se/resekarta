@@ -26,7 +26,7 @@ $cvrk_codes = array_values(
 	array_unique(
 		array_merge(
 			array_map( array( Languages::class, 'map_code' ), array_diff( $cvrk_langs->codes(), array( $cvrk_langs->default_code() ) ) ),
-			array( 'no', 'da', 'fi', 'en' )
+			array( 'no', 'da', 'fi', 'en', 'de', 'es', 'ca' )
 		)
 	)
 );
