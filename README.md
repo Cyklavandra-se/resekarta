@@ -1,7 +1,7 @@
 # Resekarta – bruksanvisning
 
 **Cykla & Vandra – Resekarta** är tillägget som visar alla resor på cyklavandra.se på en interaktiv
-karta, på alla språk som finns i WPML (svenska, norska, danska, finska, engelska – och nya språk av sig själva).
+karta, på alla språk som finns i WPML (svenska, norska, danska, finska, engelska, tyska, spanska, katalanska – och nya språk av sig själva).
 Det ersätter kalkylarket "Cykla & Vandra - resedatabas karta", dess Apps Script och kodstycket i Code Snippets.
 
 Allt finns under **Cykla&Vandra → Resekarta** i WordPress, med flikarna Översikt, Karta, Destinationer,
@@ -125,7 +125,7 @@ Kartan visas med kortkoden `[resekarta]` – samma som förut, så befintliga si
 
 - `tag` – taggarnas kortnamn. `+` = alla måste finnas, `,` = det räcker med någon.
 - `kat` – guidad, cykel eller vandring (flera: `guidad,cykel`). `arstid` – var, sommar, host eller vinter.
-  `niva` – 1–4. Orden fungerar också på de andra språken (t.ex. `cycling`, `spring`, `forår`, `kevät`).
+  `niva` – 1–4. Orden fungerar också på de andra språken (t.ex. `cycling`, `radfahren`, `senderismo`, `spring`, `forår`, `kevät`, `frühling`, `tardor`).
 - `filters="no"` döljer filterraden. `hojd` – högsta höjd i pixlar (standard 750).
 - Samma inställningar fungerar i adressen till sidan, t.ex. `…/karta/?tag=donau&kat=cykel`.
 

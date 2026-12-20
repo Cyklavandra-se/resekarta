@@ -68,7 +68,7 @@ Allt finns i `referens/` och `data/`:
 | `data/destinationer.csv` | 111 destinationer med Lat/Lng och norskt namn. |
 | `data/destinationsregler.csv` | 124 regler: nyckelord i resans namn → destination (översta träffen vinner). |
 | `data/taggar.csv` | Gamla taggmappningen (CSS-klass → namn). Nivåerna latt/medel/svar är ersatta av hike/bike1–4. |
-| `data/destinationsnamn.json` | Destinationsnamn på no/da/fi/en där de skiljer sig från svenska (färdigöversatta). |
+| `data/destinationsnamn.json` | Destinationsnamn på no/da/fi/en/de/es/ca där de skiljer sig från svenska (färdigöversatta). |
 
 Det mesta i dagens lösning finns bara för att komma runt att Apps Script inte kör inne i WordPress:
 gissning av översättningar via utvald bild och språkväljaren, REST-anrop mot den egna sajten, hemlig nyckel
@@ -217,6 +217,8 @@ Tilläggets `[resekarta]` slås på under Inställningar; `[resekarta_test]` fun
   stänger av den. En färgförklaring (Leaflet-kontroll `.fargruta`, uppe till höger, texter `T.cykel/vandring/guidad`)
   syns alltid, även med `filters="no"`; på mobil under Återställ vy, dold medan en popup är öppen.
 
+Knapptexterna för `de`, `es` och `ca` (1.0.16) står bara i `TEXTER` i `assets/map/karta.html`, inte här.
+
 Knapptexter för de nya språken (samma nycklar som `TEXTER.sv` i kartan). Visa dem för Pär innan
 du publicerar – han kan vilja ändra ordval:
 
@@ -359,7 +361,7 @@ Gör en fas i taget, testa den, och låt Pär prova innan nästa. Committa ofta 
 
 ## Läget nu (december 2026)
 
-Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.15). Kodstycket i Code
+Alla fem faser är klara och pluginen är i drift på cyklavandra.se (version 1.0.16). Kodstycket i Code
 Snippets är avstängt och `[resekarta]` sköts av pluginen. Ändringar sedan dess står i `CHANGELOG.md`.
 
 ### Så släpps en ny version
