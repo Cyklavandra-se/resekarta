@@ -11,6 +11,8 @@ const FAKE_WPML_LANGS = array(
 	'da' => 'Dansk',
 	'fi' => 'Suomi',
 	'en' => 'English',
+	'de' => 'Deutsch',
+	'es' => 'Español',
 	'ca' => 'Català',
 );
 
@@ -59,7 +61,7 @@ add_filter( 'wpml_current_language', function () {
 		return $GLOBALS['fake_wpml_lang'];
 	}
 	$path = isset( $_SERVER['REQUEST_URI'] ) ? parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '/';
-	if ( preg_match( '~^/(no|da|fi|en|ca)/~', (string) $path, $m ) ) {
+	if ( preg_match( '~^/(no|da|fi|en|de|es|ca)/~', (string) $path, $m ) ) {
 		return $m[1];
 	}
 	if ( is_singular() ) {

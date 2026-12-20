@@ -77,6 +77,13 @@ final class MapTest extends TestCase {
 		$this->assertSame( 'v=1', Shortcode::query( array( 'tag' => '', 'filters' => 'ja', 'kat' => '', 'arstid' => '', 'niva' => '' ), 'de', $langs, '1' ) );
 	}
 
+	public function test_iframe_title_per_language() {
+		$this->assertSame( 'Karte unserer Reisen', Shortcode::title( 'de' ) );
+		$this->assertSame( 'Mapa de nuestros viajes', Shortcode::title( 'es-es' ) );
+		$this->assertSame( 'Mapa dels nostres viatges', Shortcode::title( 'ca' ) );
+		$this->assertSame( 'Map of our tours', Shortcode::title( 'is' ) );
+	}
+
 	public function test_compare_with_the_old_files() {
 		$old = array(
 			array( 'title' => 'A', 'url' => 'https://cyklavandra.se/a/b/c/', 'lat' => 10.0, 'lng' => 20.0, 'cat' => 'cykel', 'tags' => array( 'x', 'y' ) ),

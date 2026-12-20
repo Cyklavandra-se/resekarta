@@ -129,6 +129,52 @@ final class Importer {
 		return $r;
 	}
 
+	/**
+	 * Fill in destination names that are still empty from the bundled destinationsnamn.json, for
+	 * languages added to the file since the import (e.g. de/es/ca in 1.0.16). Languages that were
+	 * already in the file are left alone, so a name Pär cleared on purpose does not come back, and
+	 * names already set in WordPress are never changed. Runs on admin_init.
+	 */
+	public static function maybe_fill_names() {
+		$file = self::bundled_files()['names'];
+		if ( ! is_readable( $file ) ) {
+			return;
+		}
+		$names = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! is_array( $names ) ) {
+			return;
+		}
+		$done = (array) get_option( 'cvrk_names_seeded', array( 'no', 'da', 'fi', 'en' ) );
+		$new  = array_diff_key( $names, array_flip( $done ) );
+		if ( ! $new ) {
+			return;
+		}
+		update_option( 'cvrk_names_seeded', array_values( array_unique( array_merge( $done, array_keys( $names ) ) ) ), false );
+		if ( self::fill_names( $new ) ) {
+			do_action( 'cvrk_trips_changed', 'names' );
+		}
+	}
+
+	/**
+	 * @param array $names lang => (Swedish name => translated name).
+	 * @return int Number of destinations that got a new name.
+	 */
+	public static function fill_names( array $names ) {
+		$count = 0;
+		foreach ( Destinations::all() as $d ) {
+			$data = array();
+			foreach ( $names as $lang => $list ) {
+				if ( is_array( $list ) && isset( $list[ $d['name'] ] ) && '' !== trim( (string) $list[ $d['name'] ] ) ) {
+					$data[ $lang ] = (string) $list[ $d['name'] ];
+				}
+			}
+			if ( $data && Destinations::update( $d['id'], array( 'names' => $data ), false ) ) {
+				$count++;
+			}
+		}
+		return $count;
+	}
+
 	/** Columns: Nyckelord, Destination. Replaces all rules, in file order. */
 	public static function import_rules( array $rows ) {
 		$r     = array(
